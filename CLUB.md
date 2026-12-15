@@ -15,15 +15,17 @@ Source of truth for the app's copy and rules. Mark where each fact came from.
 | Format | What it is | Price |
 |---|---|---|
 | Гра / Игра | Group game session. **No coach: members play each other; Masha arranges games by level.** (owner, 2026-12-15) | 10 €/h |
-| Тренування / Тренировка | Group training with a coach, 4–12 people | 15 €/h |
-| Тренування + Гра | Training then game | 20 € / 1.5 h |
+| Тренування / Тренировка | Group training with coaches **Masha and Andrey** (owner 2026-12-15), 4–12 people | 15 €/h |
 | Individual | One person with a coach | 50 €/h |
 | Individual pair | Two people with a coach | 60 €/h |
 
 Court rent, shuttles and rackets (if needed) are included in every price.
 
 Passes (абонементы): **Masha has none yet.** The pack prices in the app (5 games 45 €, 10 games 85 €,
-8 trainings 108 €, 8 combo 144 €) are examples only.
+8 trainings 108 €) are examples only.
+
+No "training + game" format exists (owner 2026-12-15) — the bot's info text mentions one, it is outdated.
+Tournament date in the demo (28 Dec, 12:00) is a placeholder chosen by the owner.
 
 Payments: mostly cash to Masha at the court (owner, 2026-12-15).
 

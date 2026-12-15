@@ -18,13 +18,11 @@
   const PRODUCTS = [
     { id: 'g5', name: '5 игр', kind: 'game', n: 5, price: 45, months: 2 },
     { id: 'g10', name: '10 игр', kind: 'game', n: 10, price: 85, months: 3 },
-    { id: 't8', name: '8 тренировок', kind: 'train', n: 8, price: 108, months: 2 },
-    { id: 'c8', name: '8 «тренировка + игра»', kind: 'combo', n: 8, price: 144, months: 2 }
+    { id: 't8', name: '8 тренировок', kind: 'train', n: 8, price: 108, months: 2 }
   ];
   const SINGLES = [
     { id: 's-game', name: 'Разовая игра', price: 10 },
-    { id: 's-train', name: 'Разовая тренировка', price: 15 },
-    { id: 's-combo', name: 'Тренировка + игра', price: 20 }
+    { id: 's-train', name: 'Разовая тренировка', price: 15 }
   ];
   const LEVELS = ['Новичок', 'Любитель', 'Средний', 'Продвинутый'];
 
@@ -70,8 +68,7 @@
       { id: 'tp3', dow: 4, time: '09:00', kind: 'train', cap: 12, on: true },
       { id: 'tp4', dow: 6, time: '10:00', kind: 'game', cap: 24, on: true },
       { id: 'tp5', dow: 0, time: '10:00', kind: 'game', cap: 20, on: true },
-      { id: 'tp6', dow: 0, time: '11:00', kind: 'game', cap: 24, on: true },
-      { id: 'tp7', dow: 0, time: '12:00', kind: 'combo', cap: 12, on: true }
+      { id: 'tp6', dow: 0, time: '11:00', kind: 'game', cap: 24, on: true }
     ];
     const members = [
       { id: 'anya', name: 'Аня', level: 'Любитель', pass: { kind: 'game', name: '10 игр', left: 7, total: 10, until: addDays(today, 62).toISOString(), frozen: false }, balance: 0, last: 2, phone: '+421 900 000 001' },
@@ -85,7 +82,7 @@
       { id: 'pavel', name: 'Павел', level: 'Любитель', pass: null, balance: 10, last: 34 },
       { id: 'nadia', name: 'Надя', level: 'Средний', pass: { kind: 'game', name: '5 игр', left: 0, total: 5, until: addDays(today, 20).toISOString() }, balance: 0, last: 6 },
       { id: 'viktor', name: 'Виктор', level: 'Продвинутый', pass: null, balance: 0, last: 41 },
-      { id: 'sasha', name: 'Саша', level: 'Любитель', pass: { kind: 'combo', name: '8 «тренировка + игра»', left: 5, total: 8, until: addDays(today, 30).toISOString() }, balance: 0, last: 4 }
+      { id: 'sasha', name: 'Саша', level: 'Любитель', pass: { kind: 'train', name: '8 тренировок', left: 5, total: 8, until: addDays(today, 30).toISOString() }, balance: 0, last: 4 }
     ];
     const sessions = [];
     for (let i = 0; i < 14; i++) {
@@ -93,7 +90,7 @@
       template.filter((t) => t.dow === d.getDay()).forEach((t) => {
         const [h, m] = t.time.split(':').map(Number);
         const start = new Date(d); start.setHours(h, m, 0, 0);
-        sessions.push({ id: uid(), tpl: t.id, start: start.toISOString(), kind: t.kind, cap: t.cap, coach: t.kind === 'game' ? 'Групповая игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
+        sessions.push({ id: uid(), tpl: t.id, start: start.toISOString(), kind: t.kind, cap: t.cap, coach: t.kind === 'game' ? 'Групповая игра' : 'Маша и Андрей', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
       });
     }
     const find = (dow, time, week = 0) => sessions.filter((s) => { const d = new Date(s.start); return d.getDay() === dow && hm(d) === time; })[week];
@@ -113,7 +110,7 @@
 
     const firstMine = [thu, sat, sun].filter(Boolean).sort((a, b) => new Date(a.start) - new Date(b.start))[0];
     return {
-      v: 2, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
+      v: 4, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
       template, members, sessions,
       recurring: [],
       remind: true,
@@ -131,11 +128,9 @@
       requests: [{ id: uid(), who: 'lena', product: 'g10', at: new Date().toISOString() }],
       inbox: firstMine ? [{ id: uid(), at: new Date().toISOString(), text: 'Напоминание: ' + dayLabel(new Date(firstMine.start)) + ' в ' + hm(new Date(firstMine.start)) + ' — ' + KIND[firstMine.kind].toLowerCase() + '. Ты идёшь?', ask: firstMine.id, read: false }] : [],
       news: [
-        { id: 'n1', at: today.toISOString(), title: 'Расписание на две недели открыто', text: 'В воскресенье добавили второй корт на 10:00. Записывайтесь заранее — тренировки разбирают быстро.', pinned: false },
-        { id: 'n2', at: addDays(today, -60).toISOString(), title: 'Отмена — не позже чем за 24 часа', text: 'Корты бронируются заранее под число участников. Поздняя отмена списывает занятие с абонемента или оплачивается.', pinned: true },
-        { id: 'n3', at: addDays(today, -60).toISOString(), title: 'Первый раз у нас?', text: 'Ракетку и воланы дадим. Нужны спортивная одежда и обувь для зала. Приходите за 10–15 минут, чтобы переодеться и размяться.', pinned: true }
+        { id: 'n1', at: today.toISOString(), title: 'Расписание на две недели открыто', text: 'В воскресенье добавили второй корт на 10:00. Записывайтесь заранее — тренировки разбирают быстро.', pinned: false }
       ],
-      tournament: { title: 'Новогодний турнир пар', date: '[ДАТА]', fee: '[ВЗНОС]', registered: { oleg: { level: 'Средний', partner: 'katya' }, katya: { level: 'Любитель', partner: 'oleg' }, dima: { level: 'Продвинутый', seeking: true }, ira: { level: 'Средний', seeking: true } } }
+      tournament: { title: 'Новогодний турнир пар', date: '28 декабря, 12:00', fee: '', registered: { oleg: { level: 'Средний', partner: 'katya' }, katya: { level: 'Любитель', partner: 'oleg' }, dima: { level: 'Продвинутый', seeking: true }, ira: { level: 'Средний', seeking: true } } }
     };
   }
 
@@ -145,7 +140,7 @@
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s.v === 2 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
+        if (s.v === 4 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
       }
     } catch (e) { /* ignore */ }
     return seed();
@@ -207,6 +202,24 @@
     if (keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
 
+  let landing = null;
+  function flyToSeat(fromEl, sid, idx) {
+    const seat = document.querySelector(`[data-sid="${sid}"] .seat:nth-child(${idx + 1})`);
+    if (!seat || !fromEl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const a = fromEl.getBoundingClientRect(), b = seat.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - 9, y0 = a.top + a.height / 2 - 12, x1 = b.left + b.width / 2 - 9, y1 = b.top + b.height / 2 - 12;
+    const el = document.createElement('div');
+    el.className = 'fly-to';
+    el.innerHTML = '<svg viewBox="0 0 20 26" width="18" height="24" aria-hidden="true"><path d="M3 2h14l-3.2 13H6.2z" fill="#78D3A9" stroke="#187354" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="4.6" fill="#C34D3C" stroke="#187354" stroke-width="1.4"/></svg>';
+    document.body.appendChild(el);
+    landing = { sid, idx }; seat.classList.add('landing');
+    const mid = { x: (x0 + x1) / 2, y: Math.min(y0, y1) - 90 };
+    el.animate([
+      { transform: `translate(${x0}px,${y0}px) rotate(160deg) scale(1.4)` },
+      { transform: `translate(${mid.x}px,${mid.y}px) rotate(60deg) scale(1.2)`, offset: .5 },
+      { transform: `translate(${x1}px,${y1}px) rotate(0deg) scale(1)` }
+    ], { duration: 650, easing: 'cubic-bezier(.3,.5,.4,1)' }).onfinish = () => { el.remove(); landing = null; const t = document.querySelector(`[data-sid="${sid}"] .seat:nth-child(${idx + 1})`); if (t) { t.classList.remove('landing'); t.classList.add('pop'); } };
+  }
   function flyShuttle() {
     const el = document.createElement('div');
     el.className = 'fly';
@@ -244,14 +257,11 @@
   }
   const HEAD_ART = `<svg class="head-art" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <path d="M-10 112 L410 96 M250 120 L300 92 M330 120 L360 94" stroke="#fff" stroke-width="2.5" opacity=".55" fill="none"/>
-      <g transform="translate(266 34) rotate(-75) scale(.72)" opacity=".85">
-        <ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3"/>
-        <path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56 M-12 -46 12 -46" stroke="#fff" stroke-width="1" opacity=".55"/>
-        <rect x="-2.5" y="7" width="5" height="34" rx="2" fill="#fff"/>
-        <rect x="-3.5" y="30" width="7" height="22" rx="3" fill="#E0483A"/>
-      </g>
-      <g transform="translate(190 24) rotate(-140)"><path d="M-6 -2h12l-3 14h-6z" fill="#fff"/><circle cx="0" cy="16" r="4.5" fill="#E0483A"/></g>
-      <path d="M170 14l-8-6M178 10l-3-8M164 22l-9-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <path d="M140 30 Q 232 2 318 30" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".45"/>
+      <g transform="translate(126 44) rotate(48) scale(.5)" opacity=".92"><g><ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56" stroke="#fff" stroke-width="1.2" opacity=".5"/><rect x="-2.6" y="7" width="5.2" height="34" rx="2" fill="#fff"/><rect x="-3.8" y="30" width="7.6" height="22" rx="3" fill="#E0483A"/><animateTransform class="anim" attributeName="transform" type="rotate" values="-22;0;0;-22" keyTimes="0;.16;.84;1" dur="2.6s" repeatCount="indefinite"/></g></g>
+      <g transform="translate(332 44) rotate(-48) scale(.5)" opacity=".92"><g><ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56" stroke="#fff" stroke-width="1.2" opacity=".5"/><rect x="-2.6" y="7" width="5.2" height="34" rx="2" fill="#fff"/><rect x="-3.8" y="30" width="7.6" height="22" rx="3" fill="#E0483A"/><animateTransform class="anim" attributeName="transform" type="rotate" values="0;0;22;0;0" keyTimes="0;.34;.5;.66;1" dur="2.6s" repeatCount="indefinite"/></g></g>
+      <g class="shuttle-fly"><g><path d="M-15 -6.5 L-15 6.5 L-3 3.2 L-3 -3.2 Z" fill="#fff"/><path d="M-15 -2.2 L-3 -1 M-15 2.2 L-3 1" stroke="#0F6B57" stroke-width=".8" opacity=".5"/><circle cx="0.5" cy="0" r="4.3" fill="#E0483A"/></g>
+        <animateMotion path="M140 30 Q 232 2 318 30" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".35 0 .65 1;.35 0 .65 1" dur="2.6s" rotate="auto" repeatCount="indefinite"/></g>
     </svg>`;
   function av(m, size) {
     const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px"` : '';
@@ -289,9 +299,9 @@
     toast(side === 'coach' ? 'Отправлено — ' + member(id).name + ' увидит в приложении.' : 'Отправлено Маше.');
   }
   function seatDots(s) {
-    const free = Math.max(0, s.cap - taken(s));
+    const busy = Math.min(s.cap, taken(s));
     let out = '';
-    for (let i = 0; i < s.cap; i++) out += `<i class="seat ${i < free ? 'free' : ''}"></i>`;
+    for (let i = 0; i < s.cap; i++) out += `<i class="seat ${i < busy ? 'on' : ''} ${landing && landing.sid === s.id && landing.idx === i ? 'landing' : ''}"></i>`;
     return `<div class="seats" aria-hidden="true">${out}</div>`;
   }
   const KIND_TAG = { game: ['Игра', 'k-game'], train: ['С тренером', 'k-train'], combo: ['Тренировка + игра', 'k-combo'] };
@@ -342,12 +352,12 @@
     const price = passFits(m, s.kind) ? '1 занятие с абонемента' : PRICES[s.kind] + ' €';
     const myGuests = s.guests.filter((g) => g.by === m.id).length;
     let btn;
-    if (mine) btn = `<button class="btn outline block" data-a="cancel" data-id="${s.id}">Отменить запись</button>`;
+    if (mine) btn = `<button class="btn outline block" data-a="cancel" data-id="${s.id}">Отменить запись${h > 0 ? `<small class="btn-sub">${h >= 24 ? 'бесплатно ещё ' + fmtLeft(h - 24) : 'меньше 24 ч — занятие спишется'}</small>` : ''}</button>`;
     else if (waiting) btn = `<button class="btn ghost block" data-a="unwait" data-id="${s.id}">Вы в листе ожидания · выйти</button>`;
     else if (full) btn = `<button class="btn ghost block" data-a="wait" data-id="${s.id}">Мест нет · в лист ожидания</button>`;
     else btn = `<button class="btn lime block" data-a="book" data-id="${s.id}">Записаться</button>`;
     const d = new Date(s.start);
-    return `<article class="card session ${mine ? 'mine' : ''}">
+    return `<article class="card session ${mine ? 'mine' : ''}" data-sid="${s.id}">
       <button class="card-head" data-a="session" data-id="${s.id}" aria-label="Подробнее: ${esc(KIND[s.kind])} ${esc(sessTitle(s))}">
         <div class="time">${hm(d)}<small>${DUR[s.kind]}</small></div>
         <div class="grow sess-info">
@@ -357,7 +367,6 @@
       </button>
       <div class="row between"><span class="seats-label ${full ? 'none' : left <= 2 ? 'few' : ''}">${full ? 'мест нет' : 'свободно ' + left + ' из ' + s.cap}</span>${mine ? `<span class="tag mine-tag">✓ Вы записаны${myGuests ? ' +' + myGuests : ''}</span>` : ''}</div>
       ${seatDots(s)}
-      ${mine && h > 0 ? `<div class="meta">${h >= 24 ? 'Бесплатно отменить ещё ' + fmtLeft(h - 24) : 'Меньше 24 ч — при отмене занятие списывается'}</div>` : ''}
       ${btn}
     </article>`;
   }
@@ -441,7 +450,7 @@
       html += `<div class="card"><div class="row between"><div class="grow"><b>Пауза абонемента</b><div class="meta">Заболели или уехали — срок замораживается до 30 дней. Снимается сама при записи.</div></div>
         <button class="switch ${m.pass.frozen ? 'on' : ''}" data-a="freeze" aria-label="Пауза абонемента" aria-pressed="${!!m.pass.frozen}"></button></div></div>`;
     } else {
-      html += `<div class="card"><b>Абонемента пока нет</b><div class="meta">Разово: игра 10 €, тренировка 15 €, тренировка + игра 20 €. С абонементом дешевле и занятия списываются сами.</div></div>`;
+      html += `<div class="card"><b>Абонемента пока нет</b><div class="meta">Разово: игра 10 €, тренировка 15 €. С абонементом дешевле и занятия списываются сами.</div></div>`;
     }
     if (m.balance !== 0) html += balanceNotice(m);
     pend.forEach((r) => { const p = PRODUCTS.find((x) => x.id === r.product); html += `<div class="notice blue"><div class="grow"><b>${esc(p.name)} — ждёт Машу</b><br>Отдайте ${p.price} € наличными на корте, Маша отметит — и абонемент появится здесь.</div></div>`; });
@@ -479,9 +488,10 @@
     const seekers = Object.entries(t.registered).filter(([id, r]) => r.seeking && id !== S.me);
     let html = `<h1 class="page">Анонсы</h1>
       <div class="card dark tourney">
+        <img class="tourney-img" src="img/tournament.jpg" alt="" loading="lazy" onerror="this.remove()">
         <div class="kicker" style="color:#F2B8B5">Турнир</div>
         <div class="display" style="font-size:23px;font-weight:800;line-height:1.2">${esc(t.title)}</div>
-        <div style="font-size:14px;line-height:1.5;color:#E8DEDC">${esc(t.date)} · взнос ${esc(t.fee)} · пары подбираем по уровню. Зарегистрировано: ${Object.keys(t.registered).length}.</div>
+        <div style="font-size:14px;line-height:1.5;color:#E8DEDC">${esc(t.date)}${t.fee ? ' · взнос ' + esc(t.fee) : ''} · пары подбираем по уровню. Зарегистрировано: ${Object.keys(t.registered).length}.</div>
         ${myReg ? `<span class="tag green" style="align-self:flex-start">Вы участвуете${myReg.seeking ? ' · ищете пару' : myReg.partner ? ' · пара: ' + esc(member(myReg.partner).name) : ''}</span>` : ''}
         <button class="btn" style="background:#fff;color:#2B1A17" data-a="tourney">${myReg ? 'Изменить регистрацию' : 'Зарегистрироваться'}</button>
         ${seekers.length ? `<div style="font-size:13px;color:#E8DEDC">Ищут пару: ${seekers.map(([id, r]) => esc(member(id).name) + ' (' + esc(r.level.toLowerCase()) + ')').join(', ')}</div>` : ''}
@@ -537,6 +547,7 @@
         <a class="li" href="${TG}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="grow"><b>Сообщество в Telegram</b><div class="meta">Фото, видео, болталка</div></span>${I.chev}</a>
         <button class="li" data-a="invite"><span class="grow"><b>Позвать друга</b><div class="meta">Первое занятие — ракетка и воланы наши</div></span>${I.chev}</button>
         <button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button>
+        <button class="li" data-a="rules"><span class="grow"><b>Правила клуба</b><div class="meta">Отмена за 24 часа, что взять с собой</div></span>${I.chev}</button>
         <button class="li" data-a="place"><span class="grow"><b>Как добраться и парковка</b><div class="meta">Бесплатно 2 часа в подземном паркинге NTC</div></span>${I.chev}</button>
       </div>
       <div class="section">Демо</div>
@@ -560,6 +571,19 @@
     };
   }
 
+  function rulesSheet() {
+    return `<h2>Правила клуба</h2>
+      <div class="card"><b>Запись и отмена</b><ol class="steps">
+        <li>Записывайтесь на любой день и время, пока есть места.</li>
+        <li>Отмена бесплатно — не позже чем за 24 часа до начала.</li>
+        <li>Позже — занятие оплачивается: корты бронируются заранее под число записавшихся.</li></ol></div>
+      <div class="card"><b>Первый раз у нас?</b><ol class="steps">
+        <li>Спортивная одежда и обувь для зала.</li>
+        <li>Приходите за 10–15 минут, чтобы переодеться и размяться.</li>
+        <li>Ракетку и воланы дадим, если нужно — аренда корта, воланы и ракетка уже в цене.</li></ol></div>
+      <div class="card"><b>Главное</b><div class="meta" style="font-size:15px">Вежливость и уважение друг к другу.</div></div>
+      <button class="btn ghost block" data-a="close">Понятно</button>`;
+  }
   function placeSheet() {
     return () => `<h2>Как добраться и парковка</h2>
       <div class="card">
@@ -762,7 +786,7 @@
       return `<h2>Новое занятие</h2>
         <div class="field"><label for="na-day">День</label><select id="na-day">${days.map((d, i) => `<option value="${i}">${dayLabel(d)}</option>`).join('')}</select></div>
         <div class="field"><label for="na-time">Время</label><input id="na-time" type="time" value="18:00"></div>
-        <div class="field"><label for="na-kind">Формат</label><select id="na-kind"><option value="game">Игра · 10 €</option><option value="train">Тренировка · 15 €</option><option value="combo">Тренировка + игра · 20 €</option></select></div>
+        <div class="field"><label for="na-kind">Формат</label><select id="na-kind"><option value="game">Игра · 10 €</option><option value="train">Тренировка · 15 €</option></select></div>
         <div class="field"><label for="na-cap">Мест</label><input id="na-cap" type="number" min="2" max="40" value="12"></div>
         <button class="btn red block" data-a="t-add-save">Добавить в расписание</button>
         <button class="btn ghost block" data-a="close">Отмена</button>`;
@@ -787,8 +811,11 @@
     'book': (el) => {
       const s = sess(el.dataset.id);
       if (isFull(s)) return A.wait(el);
+      const idx = Math.min(s.cap - 1, taken(s));
+      const btnRect = el;
       const how = book(s, S.me);
-      flyShuttle();
+      if (!sheetFn) { const y = window.scrollY; render(); window.scrollTo(0, y); flyToSeat(document.querySelector(`[data-sid="${s.id}"] [data-a=cancel]`) || btnRect, s.id, idx); }
+      else flyShuttle();
       toast(how === 'pass' ? 'Готово! Списано 1 занятие, осталось ' + me().pass.left + '.' : 'Готово! ' + PRICES[s.kind] + ' € — наличными Маше на корте.');
       if (sheetFn) openSheet(sessionSheet(s.id));
     },
@@ -871,6 +898,7 @@
       try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('Ссылка скопирована.'); } } catch (e) { /* cancelled */ }
     },
     'place': () => openSheet(placeSheet()),
+    'rules': () => openSheet(rulesSheet),
     'install': () => openSheet(installSheet()),
     'install-now': async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; closeSheet(); } },
     'install-hide': () => { S.installHidden = true; },
@@ -895,7 +923,7 @@
     't-add-save': () => {
       const day = addDays(startOfDay(new Date()), +$('#na-day').value); const [h, mi] = ($('#na-time').value || '18:00').split(':').map(Number); day.setHours(h, mi, 0, 0);
       const kind = $('#na-kind').value; const cap = Math.max(2, Math.min(40, +$('#na-cap').value || 12));
-      S.sessions.push({ id: uid(), start: day.toISOString(), kind, cap, coach: kind === 'game' ? 'Групповая игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
+      S.sessions.push({ id: uid(), start: day.toISOString(), kind, cap, coach: kind === 'game' ? 'Групповая игра' : 'Маша и Андрей', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
       closeSheet(); toast('Занятие добавлено — участники уже видят его.');
     },
     'k-who': (el) => { kassa.who = el.dataset.v; },

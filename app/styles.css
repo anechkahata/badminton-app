@@ -252,7 +252,7 @@ body { background: var(--bg); }
 .seats-label.none { color: var(--coral); }
 .seats { display: flex; flex-wrap: wrap; gap: 4px 3px; }
 .seat { width: 13px; height: 16px; flex: none; background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M3 2h14l-3.2 13H6.2z' fill='none' stroke='%23B9C6CF' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='19.5' r='4.6' fill='none' stroke='%23B9C6CF' stroke-width='1.8'/%3E%3C/svg%3E"); }
-.seat.free { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M3 2h14l-3.2 13H6.2z' fill='%2378D3A9' stroke='%23187354' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 3 9 15M12 3 11 15' stroke='%23187354' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='10' cy='19.5' r='4.6' fill='%23C34D3C' stroke='%23187354' stroke-width='1.4'/%3E%3C/svg%3E"); }
+.seat.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M3 2h14l-3.2 13H6.2z' fill='%2378D3A9' stroke='%23187354' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 3 9 15M12 3 11 15' stroke='%23187354' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='10' cy='19.5' r='4.6' fill='%23C34D3C' stroke='%23187354' stroke-width='1.4'/%3E%3C/svg%3E"); }
 
 .card.court { background: var(--court); color: #fff; }
 .tourney { background: #23302C; }
@@ -293,3 +293,13 @@ img.avatar { object-fit: cover; }
 .chat-in .btn { min-width: 50px; min-height: 48px; padding: 0; font-size: 18px; }
 .badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--coral); color: #fff; font-size: 12px; margin-left: 6px; }
 .last-msg { font-size: 14px; color: var(--muted); background: #F3F8FB; border-radius: 12px; padding: 8px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.seat.landing { opacity: 0; }
+.seat.pop { animation: seatpop .35s ease; }
+@keyframes seatpop { 50% { transform: scale(1.5); } }
+.fly-to { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; }
+.session .row.between { min-height: 26px; }
+.btn-sub { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+.btn.outline { flex-direction: column; line-height: 1.2; }
+.tourney-img { display: block; width: calc(100% + 28px); margin: -14px -14px 4px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px 20px 0 0; background: #1B2A25; }
+@media (prefers-reduced-motion: reduce) { .head-art .shuttle-fly { display: none; } }
