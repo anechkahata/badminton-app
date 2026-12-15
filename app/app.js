@@ -12,6 +12,8 @@
   const DOW_LONG = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
   const PLACE = 'Národné Tenisové Centrum, Príkopova 6';
   const MAP = 'https://www.google.com/maps/search/?api=1&query=Pr%C3%ADkopova+6+Bratislava';
+  const TG = 'https://t.me/+AA39mXEMmfhhZTUy';
+  const IG = 'https://www.instagram.com/masha.diptan/';
   const PRODUCTS = [
     { id: 'g5', name: '5 игр', kind: 'game', n: 5, price: 45, months: 2 },
     { id: 'g10', name: '10 игр', kind: 'game', n: 10, price: 85, months: 3 },
@@ -260,7 +262,7 @@
     if (S.tab === 'news') body = viewNews();
     if (S.tab === 'me') body = viewMe();
     return header(passPill) + `<main>${body}</main>` + tabbar([
-      ['book', 'Запись', I.shuttle], ['pass', 'Абонемент', I.ticket], ['news', 'Анонсы', I.news], ['me', 'Профиль', I.racket]
+      ['book', 'Запись', I.shuttle], ['pass', 'Абонемент', I.ticket], ['news', 'Анонсы', I.news], ['me', 'Кабинет', I.racket]
     ], S.tab, 'tab');
   }
 
@@ -422,6 +424,10 @@
         <button class="btn" style="background:#fff;color:#2B1A17" data-a="tourney">${myReg ? 'Изменить регистрацию' : 'Зарегистрироваться'}</button>
         ${seekers.length ? `<div style="font-size:13px;color:#E8DEDC">Ищут пару: ${seekers.map(([id, r]) => esc(member(id).name) + ' (' + esc(r.level.toLowerCase()) + ')').join(', ')}</div>` : ''}
       </div>`;
+    html += `<div class="card media-card">
+        <div class="row"><div class="grow"><b style="font-size:15.5px">Фото и видео с игр</b><div class="meta">Всё живое — в нашем Telegram: тема «Фото/видео», болталка, обучающие видео.</div></div></div>
+        <div class="btns"><a class="btn" href="${TG}" target="_blank" rel="noopener">Telegram</a><a class="btn light" href="${IG}" target="_blank" rel="noopener">Instagram</a></div>
+      </div>`;
     const sorted = S.news.slice().sort((a, b) => (b.pinned - a.pinned) || (new Date(b.at) - new Date(a.at)));
     html += sorted.map((n) => `<div class="card"><div class="meta">${n.pinned ? 'Закреплено' : dayLabel(new Date(n.at)) + ' · Маша'}${n.to ? ' · для записанных' : ''}</div><b style="font-size:15.5px">${esc(n.title)}</b><div style="font-size:14px;line-height:1.5;color:#4A3A36">${esc(n.text)}</div></div>`).join('');
     return html;
@@ -447,7 +453,7 @@
     const m = me();
     const mine = upcoming().filter((s) => s.booked.includes(m.id) && new Date(s.start) > Date.now());
     const pays = S.payments.filter((p) => p.who === m.id).sort((a, b) => new Date(b.at) - new Date(a.at));
-    let html = `<h1 class="page">Профиль</h1>
+    let html = `<h1 class="page">Мой кабинет</h1>
       <div class="card"><div class="row"><div class="avatar" style="width:52px;height:52px;font-size:20px">${esc(m.name[0])}</div>
         <div class="grow"><div class="title">${esc(m.name)}</div><div class="meta">Уровень: ${esc(m.level.toLowerCase())}</div></div>
         <button class="btn small light" data-a="level">Уровень</button></div></div>`;
@@ -462,6 +468,7 @@
     html += `<div class="section">Настройки</div>
       <div class="list">
         <div class="li"><span class="grow"><b>Напоминать за 3 часа</b><div class="meta">«Ты идёшь?» с кнопками Иду / Не смогу</div></span><button class="switch ${S.remind ? 'on' : ''}" data-a="remind" aria-label="Напоминания" aria-pressed="${S.remind}"></button></div>
+        <a class="li" href="${TG}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="grow"><b>Сообщество в Telegram</b><div class="meta">Фото, видео, болталка</div></span>${I.chev}</a>
         <button class="li" data-a="invite"><span class="grow"><b>Позвать друга</b><div class="meta">Первое занятие — ракетка и воланы наши</div></span>${I.chev}</button>
         <button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button>
         <a class="li" href="${MAP}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="grow"><b>Как добраться</b><div class="meta">${PLACE}</div></span>${I.pin}</a>
