@@ -92,7 +92,7 @@
       template.filter((t) => t.dow === d.getDay()).forEach((t) => {
         const [h, m] = t.time.split(':').map(Number);
         const start = new Date(d); start.setHours(h, m, 0, 0);
-        sessions.push({ id: uid(), tpl: t.id, start: start.toISOString(), kind: t.kind, cap: t.cap, coach: t.kind === 'game' ? 'Свободная игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
+        sessions.push({ id: uid(), tpl: t.id, start: start.toISOString(), kind: t.kind, cap: t.cap, coach: t.kind === 'game' ? 'Групповая игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
       });
     }
     const find = (dow, time, week = 0) => sessions.filter((s) => { const d = new Date(s.start); return d.getDay() === dow && hm(d) === time; })[week];
@@ -280,7 +280,7 @@
     const pct = Math.min(100, Math.round(taken(s) / s.cap * 100));
     const left = s.cap - taken(s);
     const h = hoursUntil(s);
-    const price = passFits(m, s.kind) ? 'по абонементу' : PRICES[s.kind] + ' €';
+    const price = passFits(m, s.kind) ? '1 занятие с абонемента' : PRICES[s.kind] + ' €';
     const myGuests = s.guests.filter((g) => g.by === m.id).length;
     let btn;
     if (mine) btn = `<button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>`;
@@ -292,7 +292,7 @@
         <div class="grow">
           <div class="kicker">${esc(sessTitle(s))} · ${DUR[s.kind]}</div>
           <div class="title">${KIND[s.kind]}</div>
-          <div class="meta">${esc(s.coach)} · ${price}</div>
+          <div class="meta">${s.kind === 'game' ? '' : esc(s.coach) + ' · '}${price}</div>
         </div>
         ${mine ? `<span class="tag green">Вы записаны${myGuests ? ' +' + myGuests : ''}</span>` : (s.kind !== 'game' ? `<span class="tag blue">с тренером</span>` : '')}
       </button>
@@ -341,7 +341,7 @@
       const myGuests = s.guests.filter((g) => g.by === m.id);
       const names = s.booked.map((x) => member(x).name);
       return `<h2>${KIND[s.kind]}</h2>
-        <div class="meta">${esc(sessTitle(s))} · ${DUR[s.kind]} · ${esc(s.coach)}</div>
+        <div class="meta">${esc(sessTitle(s))} · ${DUR[s.kind]}${s.kind === 'game' ? ' · групповая игра' : ' · тренер ' + esc(s.coach)}</div>
         <div class="card">
           <div class="row between"><span>Цена</span><b>${passFits(m, s.kind) ? '1 занятие с абонемента' : PRICES[s.kind] + ' €'}</b></div>
           <div class="row between"><span>Мест</span><b>${taken(s)} из ${s.cap}</b></div>
@@ -459,7 +459,7 @@
         <button class="btn small light" data-a="level">Уровень</button></div></div>`;
     if (m.balance !== 0) html += balanceNotice(m);
     html += `<div class="section">Мои записи<small>${mine.length}</small></div>`;
-    html += mine.length ? `<div class="list">${mine.map((s) => `<button class="li" data-a="session" data-id="${s.id}"><span class="grow"><b>${KIND[s.kind]}</b><div class="meta">${esc(sessTitle(s))}${s.pay[m.id] === 'pass' ? ' · по абонементу' : ' · ' + PRICES[s.kind] + ' €'}</div></span><span class="tag green">Иду</span></button>`).join('')}</div>` : emptyState('Записей нет', 'Загляните во вкладку «Запись».');
+    html += mine.length ? `<div class="list">${mine.map((s) => `<button class="li" data-a="session" data-id="${s.id}"><span class="grow"><b>${KIND[s.kind]}</b><div class="meta">${esc(sessTitle(s))}${s.pay[m.id] === 'pass' ? ' · с абонемента' : ' · ' + PRICES[s.kind] + ' €'}</div></span><span class="tag green">Иду</span></button>`).join('')}</div>` : emptyState('Записей нет', 'Загляните во вкладку «Запись».');
     if (S.recurring.length) {
       html += `<div class="section">Постоянная запись</div><div class="list">${S.recurring.map((r, i) => `<div class="li"><span class="grow"><b>${KIND[r.kind]}</b><div class="meta">каждый ${DOW_LONG[r.dow]}, ${r.time}</div></span><button class="btn small danger" data-a="rec-del" data-v="${i}">Убрать</button></div>`).join('')}</div>`;
     }
@@ -798,7 +798,7 @@
     't-add-save': () => {
       const day = addDays(startOfDay(new Date()), +$('#na-day').value); const [h, mi] = ($('#na-time').value || '18:00').split(':').map(Number); day.setHours(h, mi, 0, 0);
       const kind = $('#na-kind').value; const cap = Math.max(2, Math.min(40, +$('#na-cap').value || 12));
-      S.sessions.push({ id: uid(), start: day.toISOString(), kind, cap, coach: kind === 'game' ? 'Свободная игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
+      S.sessions.push({ id: uid(), start: day.toISOString(), kind, cap, coach: kind === 'game' ? 'Групповая игра' : 'Маша', booked: [], pay: {}, guests: [], waitlist: [], extra: 0, att: {}, closed: false, cancelled: false });
       closeSheet(); toast('Занятие добавлено — участники уже видят его.');
     },
     'k-who': (el) => { kassa.who = el.dataset.v; },
