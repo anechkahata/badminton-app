@@ -335,10 +335,10 @@
     ], S.tab, 'tab');
   }
 
-  function installBanner() {
-    if (S.installHidden || isStandalone()) return '';
-    return `<div class="notice blue"><div class="grow"><b>Поставь приложение на телефон</b><br>Будет иконка на экране и напоминания о занятиях.</div>
-      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn small" data-a="install">Как?</button><button class="btn small ghost" data-a="install-hide" aria-label="Скрыть">Позже</button></div></div>`;
+  function installBanner(coach) {
+    if ((coach ? S.installHiddenCoach : S.installHidden) || isStandalone()) return '';
+    return `<div class="notice blue"><div class="grow"><b>Поставь приложение на телефон</b><br>${coach ? 'Будет иконка на экране — занятия, касса и люди в одно касание.' : 'Будет иконка на экране и напоминания о занятиях.'}</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn small" data-a="install">Как?</button><button class="btn small ghost" data-a="install-hide" data-v="${coach ? 'coach' : ''}" aria-label="Скрыть">Позже</button></div></div>`;
   }
 
   function sessionCard(s) {
@@ -640,7 +640,7 @@
 
   function tSessions() {
     const list = upcoming().filter((s) => new Date(s.start) < addDays(new Date(), 7));
-    let html = `<div class="row between"><h1 class="page">Занятия</h1><button class="btn small" data-a="t-add">+ Занятие</button></div>
+    let html = installBanner(true) + `<div class="row between"><h1 class="page">Занятия</h1><button class="btn small" data-a="t-add">+ Занятие</button></div>
       <div class="sub">Нажмите на занятие: список, отметка «пришёл», отмена, сообщение записанным.</div>`;
     let lastDay = '';
     list.forEach((s) => {
@@ -777,6 +777,8 @@
       <div class="sub">Расписание повторяется само каждую неделю. Меняйте только исключения.</div>
       <div class="list">${S.template.map((t) => `<div class="li"><span class="grow"><b>${DOW_LONG[t.dow][0].toUpperCase() + DOW_LONG[t.dow].slice(1)}, ${t.time}</b><div class="meta">${KIND[t.kind]} · ${t.cap} мест</div></span><button class="switch ${t.on ? 'on' : ''}" data-a="tpl" data-v="${t.id}" aria-label="Включить" aria-pressed="${t.on}"></button></div>`).join('')}</div>
       <button class="btn light block" data-a="tpl-publish">Опубликовать следующую неделю</button>
+      <div class="section">Приложение</div>
+      <div class="list"><button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button></div>
       <div class="section">Демо</div>
       <div class="btns"><button class="btn light" data-a="role" data-v="member">${I.swap} Режим участника</button><button class="btn ghost" data-a="reset">Сбросить демо</button></div>`;
   }
@@ -901,7 +903,7 @@
     'rules': () => openSheet(rulesSheet),
     'install': () => openSheet(installSheet()),
     'install-now': async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; closeSheet(); } },
-    'install-hide': () => { S.installHidden = true; },
+    'install-hide': (el) => { if (el.dataset.v === 'coach') S.installHiddenCoach = true; else S.installHidden = true; },
 
     // trainer
     't-roster': (el) => openSheet(rosterSheet(el.dataset.id)),

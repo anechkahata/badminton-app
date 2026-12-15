@@ -1,5 +1,5 @@
 // Offline shell cache for the installable app.
-const CACHE = 'bsb-v21';
+const CACHE = 'bsb-v22';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', (e) => {
