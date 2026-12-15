@@ -113,7 +113,7 @@
 
     const firstMine = [thu, sat, sun].filter(Boolean).sort((a, b) => new Date(a.start) - new Date(b.start))[0];
     return {
-      v: 1, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
+      v: 2, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
       template, members, sessions,
       recurring: [],
       remind: true,
@@ -124,6 +124,10 @@
         { id: uid(), who: 'oleg', what: 'Разовая тренировка', sum: 15, method: 'наличными', at: new Date().toISOString() },
         { id: uid(), who: 'katya', what: 'Абонемент «8 тренировок»', sum: 108, method: 'переводом', at: addDays(today, -3).toISOString() }
       ],
+      chats: {
+        anya: [{ from: 'coach', text: 'Аня, привет! В субботу на игре будет много новичков — поможешь мне с разминкой? 🙂', at: addDays(today, -1).toISOString(), read: false }],
+        lena: [{ from: 'member', text: 'Маша, привет! Деньги за абонемент отдам в четверг на тренировке, ок?', at: new Date().toISOString(), read: false }]
+      },
       requests: [{ id: uid(), who: 'lena', product: 'g10', at: new Date().toISOString() }],
       inbox: firstMine ? [{ id: uid(), at: new Date().toISOString(), text: 'Напоминание: ' + dayLabel(new Date(firstMine.start)) + ' в ' + hm(new Date(firstMine.start)) + ' — ' + KIND[firstMine.kind].toLowerCase() + '. Ты идёшь?', ask: firstMine.id, read: false }] : [],
       news: [
@@ -141,7 +145,7 @@
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s.v === 1 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
+        if (s.v === 2 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
       }
     } catch (e) { /* ignore */ }
     return seed();
@@ -253,6 +257,37 @@
     const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px"` : '';
     return m.photo ? `<img class="avatar" src="${m.photo}" alt=""${st}>` : `<div class="avatar"${st}>${esc(m.name[0])}</div>`;
   }
+  const chatOf = (id) => (S.chats[id] = S.chats[id] || []);
+  const unreadFor = (id, side) => chatOf(id).filter((x) => x.from !== side && !x.read).length;
+  const coachUnread = () => S.members.reduce((a, m) => a + unreadFor(m.id, 'coach'), 0);
+  function chatSheet(id, side) {
+    return () => {
+      const m = member(id);
+      const msgs = chatOf(id);
+      const quick = side === 'coach'
+        ? [needsRenew(m) && 'Привет! Абонемент почти закончился — продлеваем? Можно отдать на тренировке.', m.balance < 0 && 'Привет! За тобой ' + Math.abs(m.balance) + ' € за разовые занятия, отдай, пожалуйста, на корте 🙂', 'Давно не виделись! В воскресенье есть места — приходи на игру.'].filter(Boolean)
+        : ['Не смогу прийти, отменила запись.', 'Можно индивидуальную тренировку?', 'Отдам деньги на тренировке.'];
+      return `<div class="row chat-head">${side === 'coach' ? av(m, 40) : '<div class="avatar coach" style="width:40px;height:40px">М</div>'}<div class="grow"><h2 style="margin:0">${side === 'coach' ? esc(m.name) : 'Маша · тренер'}</h2><div class="meta">переписка в приложении</div></div></div>
+        <div class="chat">${msgs.length ? msgs.map((x) => `<div class="msg ${x.from === side ? 'out' : 'in'}">${esc(x.text)}<small>${dmy(new Date(x.at))} ${hm(new Date(x.at))}</small></div>`).join('') : '<div class="meta" style="text-align:center;padding:18px 0">Сообщений пока нет</div>'}</div>
+        <div class="quick">${quick.map((q) => `<button class="chip" data-a="chat-quick" data-v="${esc(q)}">${esc(q.length > 38 ? q.slice(0, 36) + '…' : q)}</button>`).join('')}</div>
+        <div class="chat-in"><textarea id="chat-text" rows="2" placeholder="Сообщение…"></textarea><button class="btn" data-a="chat-send" data-v="${id}" data-side="${side}" aria-label="Отправить">➤</button></div>
+        ${side === 'member' ? `<a class="btn ghost block" href="${MASHA}" target="_blank" rel="noopener">Или написать в Telegram</a>` : ''}
+        <button class="btn ghost block" data-a="close">Закрыть</button>`;
+    };
+  }
+  let chatCtx = null;
+  function openChat(id, side) {
+    chatOf(id).forEach((x) => { if (x.from !== side) x.read = true; });
+    chatCtx = { id, side }; save(); openSheet(chatSheet(id, side));
+    setTimeout(() => { const c = document.querySelector('.chat'); if (c) c.scrollTop = c.scrollHeight; }, 30);
+  }
+  function sendChat(id, side, text) {
+    text = (text || '').trim(); if (!text) return;
+    chatOf(id).push({ from: side, text, at: new Date().toISOString(), read: false });
+    save(); render(); renderSheet();
+    const c = document.querySelector('.chat'); if (c) c.scrollTop = c.scrollHeight;
+    toast(side === 'coach' ? 'Отправлено — ' + member(id).name + ' увидит в приложении.' : 'Отправлено Маше.');
+  }
   function seatDots(s) {
     const free = Math.max(0, s.cap - taken(s));
     let out = '';
@@ -261,7 +296,7 @@
   }
   const KIND_TAG = { game: ['Игра', 'k-game'], train: ['С тренером', 'k-train'], combo: ['Тренировка + игра', 'k-combo'] };
   function header(extraRight) {
-    const unread = S.inbox.filter((n) => !n.read).length;
+    const unread = S.inbox.filter((n) => !n.read).length + unreadFor(S.me, 'member');
     const tr = S.role === 'trainer';
     return `<header class="top ${tr ? 'trainer' : ''}">
       <div class="brand"><b>BADMINTON</b><span>${tr ? 'РЕЖИМ ТРЕНЕРА' : 'SPACE BRATISLAVA'}</span></div>
@@ -385,7 +420,7 @@
           <div class="btns"><button class="btn light" data-a="ics" data-id="${s.id}">${I.cal} В календарь</button><button class="btn light" data-a="place">${I.pin} Дорога и парковка</button></div>
           <button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>` :
         isFull(s) ? `<button class="btn ghost block" data-a="wait" data-id="${s.id}">В лист ожидания</button>` : `<button class="btn block" data-a="book" data-id="${s.id}">Записаться</button>`}
-        <a class="btn light block" href="${MASHA}" target="_blank" rel="noopener">Вопрос по занятию — написать Маше</a>
+        <button class="btn light block" data-a="chat" data-v="${S.me}" data-side="member">Вопрос по занятию — написать Маше</button>
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
   }
@@ -417,7 +452,7 @@
         <button class="btn" data-a="buy" data-v="${p.id}" style="min-width:86px">${p.price} €</button></div></div>`;
     }).join('');
     html += `<div class="card"><div class="row"><div class="grow"><div class="title">Индивидуально с Машей</div><div class="meta">Одна — 50 €/ч, вдвоём — 60 €/ч. Время договариваем в личке.</div></div></div>
-      <a class="btn light block" href="${MASHA}" target="_blank" rel="noopener">Написать Маше</a></div>`;
+      <button class="btn light block" data-a="chat" data-v="${S.me}" data-side="member">Написать Маше</button></div>`;
     return html;
   }
   function balanceNotice(m) {
@@ -486,7 +521,8 @@
         <div class="grow"><div class="title">${esc(m.name)}</div><div class="meta">Уровень: ${esc(m.level.toLowerCase())}</div></div>
         <button class="btn small light" data-a="level">Уровень</button></div></div>
       <div class="card masha-card"><div class="row"><div class="avatar coach">М</div><div class="grow"><b>Маша · тренер</b><div class="meta">Вопрос, перенос, индивидуальная тренировка</div></div></div>
-        <a class="btn block" href="${MASHA}" target="_blank" rel="noopener">Написать Маше</a></div>`;
+        ${chatOf(m.id).length ? `<div class="last-msg">${esc(chatOf(m.id)[chatOf(m.id).length - 1].text)}</div>` : ''}
+        <button class="btn block" data-a="chat" data-v="${m.id}" data-side="member">Написать Маше${unreadFor(m.id, 'member') ? ` <span class="badge">${unreadFor(m.id, 'member')}</span>` : ''}</button></div>`;
     if (m.balance !== 0) html += balanceNotice(m);
     html += `<div class="section">Мои записи<small>${mine.length}</small></div>`;
     html += mine.length ? `<div class="list">${mine.map((s) => `<button class="li" data-a="session" data-id="${s.id}"><span class="grow"><b>${KIND[s.kind]}</b><div class="meta">${esc(sessTitle(s))}${s.pay[m.id] === 'pass' ? ' · с абонемента' : ' · ' + PRICES[s.kind] + ' €'}</div></span><span class="tag green">Иду</span></button>`).join('')}</div>` : emptyState('Записей нет', 'Загляните во вкладку «Запись».');
@@ -574,7 +610,7 @@
     if (S.ttab === 'people') body = tPeople();
     if (S.ttab === 'more') body = tMore();
     return header(`<button class="pill" data-a="role" data-v="member">${I.swap} Я участник</button>`) + `<main>${body}</main>` + tabbar([
-      ['sessions', 'Занятия', I.court], ['kassa', 'Касса', I.wallet], ['people', 'Люди', I.people], ['more', 'Ещё', I.more]
+      ['sessions', 'Занятия', I.court], ['kassa', 'Касса', I.wallet], ['people', 'Люди' + (coachUnread() ? ' •' : ''), I.people], ['more', 'Ещё', I.more]
     ], S.ttab, 'ttab');
   }
 
@@ -652,17 +688,19 @@
     let list = S.members.filter((m) => !q || m.name.toLowerCase().includes(q));
     if (peopleFilter === 'renew') list = list.filter(needsRenew);
     if (peopleFilter === 'debt') list = list.filter((m) => m.balance < 0);
+    if (peopleFilter === 'msg') list = list.filter((m) => unreadFor(m.id, 'coach'));
     if (peopleFilter === 'gone') list = list.filter((m) => m.last != null && m.last > 21);
     const cnt = { renew: S.members.filter(needsRenew).length, debt: S.members.filter((m) => m.balance < 0).length, gone: S.members.filter((m) => m.last != null && m.last > 21).length };
     let html = `<h1 class="page">Люди</h1>
       <div class="field"><label for="pq" class="sr">Поиск</label><input id="pq" data-input="pq" placeholder="Поиск по имени" value="${esc(peopleQuery)}"></div>
-      <div class="chips">${[['all', 'Все ' + S.members.length], ['renew', 'Пора продлить ' + cnt.renew], ['debt', 'Долги ' + cnt.debt], ['gone', 'Давно не были ' + cnt.gone]].map(([id, l]) => `<button class="chip ${peopleFilter === id ? 'on' : ''}" data-a="p-filter" data-v="${id}">${l}</button>`).join('')}</div>`;
+      <div class="chips">${[['all', 'Все ' + S.members.length], ...(coachUnread() ? [['msg', '💬 Новые сообщения ' + coachUnread()]] : []), ['renew', 'Пора продлить ' + cnt.renew], ['debt', 'Долги ' + cnt.debt], ['gone', 'Давно не были ' + cnt.gone]].map(([id, l]) => `<button class="chip ${peopleFilter === id ? 'on' : ''}" data-a="p-filter" data-v="${id}">${l}</button>`).join('')}</div>`;
     html += `<div class="list">${list.map((m) => {
       const tags = [];
       if (m.isNew) tags.push('<span class="tag blue">новичок</span>');
       if (needsRenew(m)) tags.push('<span class="tag amber">продлить</span>');
       if (m.balance < 0) tags.push(`<span class="tag red">${Math.abs(m.balance)} €</span>`);
       if (m.last != null && m.last > 21) tags.push('<span class="tag gray">' + m.last + ' дн.</span>');
+      if (unreadFor(m.id, 'coach')) tags.unshift(`<span class="tag mine-tag">💬 ${unreadFor(m.id, 'coach')}</span>`);
       return `<button class="li" data-a="p-open" data-v="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}</b><div class="meta">${m.pass ? esc(m.pass.name) + ': ' + m.pass.left + '/' + m.pass.total : 'без абонемента'} · ${esc(m.level.toLowerCase())}</div></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${tags.join('')}</span></button>`;
     }).join('') || '<div class="li"><span class="meta">Никого не нашлось</span></div>'}</div>`;
     return html;
@@ -677,11 +715,14 @@
           ${m.pass ? `<div class="row between"><span>Осталось</span><b>${m.pass.left} из ${m.pass.total}</b></div><div class="row between"><span>Действует до</span><b>${dmy(new Date(m.pass.until))}${m.pass.frozen ? ' · пауза' : ''}</b></div>` : ''}
           <div class="row between"><span>Баланс</span><b style="color:${m.balance < 0 ? '#B3261E' : 'inherit'}">${eur(m.balance)}</b></div>
         </div>
-        <button class="btn red block" data-a="p-pay" data-v="${m.id}">Принять оплату</button>
         <div class="btns">
-          ${needsRenew(m) ? `<button class="btn light" data-a="p-ping" data-v="renew">Напомнить продлить</button>` : ''}
-          ${m.last != null && m.last > 21 ? `<button class="btn light" data-a="p-ping" data-v="back">Позвать на игру</button>` : ''}
-          ${m.balance < 0 ? `<button class="btn light" data-a="p-ping" data-v="debt">Напомнить про долг</button>` : ''}
+          <button class="btn" data-a="p-pay" data-v="${m.id}">Принять оплату</button>
+          <button class="btn light" data-a="chat" data-v="${m.id}" data-side="coach">Написать${unreadFor(m.id, 'coach') ? ` <span class="badge">${unreadFor(m.id, 'coach')}</span>` : ''}</button>
+        </div>
+        <div class="btns">
+          ${needsRenew(m) ? `<button class="btn light" data-a="p-ping" data-v="renew" data-id="${m.id}">Напомнить продлить</button>` : ''}
+          ${m.last != null && m.last > 21 ? `<button class="btn light" data-a="p-ping" data-v="back" data-id="${m.id}">Позвать на игру</button>` : ''}
+          ${m.balance < 0 ? `<button class="btn light" data-a="p-ping" data-v="debt" data-id="${m.id}">Напомнить про долг</button>` : ''}
         </div>
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
@@ -883,7 +924,15 @@
     'p-filter': (el) => { peopleFilter = el.dataset.v; },
     'p-open': (el) => openSheet(personSheet(el.dataset.v)),
     'p-pay': (el) => { kassa.who = el.dataset.v; S.ttab = 'kassa'; closeSheet(); window.scrollTo(0, 0); },
-    'p-ping': (el) => { closeSheet(); toast({ renew: 'Отправлено напоминание продлить абонемент.', back: 'Отправлено: «Давно не виделись! В воскресенье есть места».', debt: 'Отправлено напоминание про оплату.' }[el.dataset.v]); },
+    'p-ping': (el) => {
+      const m = member(el.dataset.id);
+      const text = { renew: 'Привет! Абонемент почти закончился — продлеваем? Можно отдать на тренировке.', back: 'Давно не виделись! В воскресенье есть места — приходи на игру.', debt: 'Привет! За тобой ' + Math.abs(m.balance) + ' € за разовые занятия, отдай, пожалуйста, на корте 🙂' }[el.dataset.v];
+      chatOf(m.id).push({ from: 'coach', text, at: new Date().toISOString(), read: false }); save();
+      openChat(m.id, 'coach'); toast('Напоминание отправлено — ' + m.name + ' увидит его в приложении.');
+    },
+    'chat': (el) => openChat(el.dataset.v, el.dataset.side),
+    'chat-send': (el) => { const t = $('#chat-text'); sendChat(el.dataset.v, el.dataset.side, t.value); },
+    'chat-quick': (el) => { const t = $('#chat-text'); t.value = el.dataset.v; t.focus(); },
     'ann-to': (el) => { annTo = el.dataset.v; keepAnn(); },
     'ann-send': () => {
       const title = $('#ann-title').value.trim(); const text = $('#ann-text').value.trim();
