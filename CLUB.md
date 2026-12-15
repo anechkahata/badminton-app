@@ -22,7 +22,7 @@ Source of truth for the app's copy and rules. Mark where each fact came from.
 Court rent, shuttles and rackets (if needed) are included in every price.
 
 Passes (абонементы): **Masha has none yet.** The pack prices in the app (5 games 45 €, 10 games 85 €,
-8 trainings 108 €) are examples only.
+8 trainings 108 €) are examples only — see PRICING.md for the proposal (5 games 45 €, 10 games 85 €, 4 trainings 56 €, 8 trainings 108 €). Masha can edit all prices in the app (coach → Ещё → Цены).
 
 No "training + game" format exists (owner 2026-12-15) — the bot's info text mentions one, it is outdated.
 Tournament date in the demo (28 Dec, 12:00) is a placeholder chosen by the owner.
