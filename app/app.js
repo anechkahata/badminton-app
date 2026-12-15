@@ -554,7 +554,7 @@
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       return `<h2>Поставить на телефон</h2>
         ${deferredPrompt ? '<button class="btn red block" data-a="install-now">Установить</button>' : ''}
-        <div class="card"><b>iPhone (Safari)</b><div class="meta" style="line-height:1.6">1. Нажмите «Поделиться» внизу экрана (квадрат со стрелкой).<br>2. «На экран “Домой”».<br>3. «Добавить» — появится иконка с воланом.</div></div>
+        <div class="card"><b>iPhone (Safari)</b><div class="meta" style="line-height:1.6">1. Нажмите «Поделиться» (квадрат со стрелкой вверх). Он внизу экрана посередине или вверху справа от адреса — зависит от iPhone и настроек Safari.<br>2. В открывшемся меню пролистайте вниз и нажмите «Ещё» / «Показать больше».<br>3. «На экран “Домой”».<br>4. «Добавить» — появится иконка с воланом.</div></div>
         <div class="card"><b>Android (Chrome)</b><div class="meta" style="line-height:1.6">1. Меню ⋮ справа сверху.<br>2. «Установить приложение» или «Добавить на главный экран».</div></div>
         ${ios ? '<div class="sub">Вы на iPhone: откройте эту ссылку именно в Safari.</div>' : ''}
         <button class="btn ghost block" data-a="close">Понятно</button>`;
