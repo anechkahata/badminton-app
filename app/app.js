@@ -18,6 +18,7 @@
   const PRODUCTS = [
     { id: 'g5', name: '5 игр', kind: 'game', n: 5, price: 45, months: 2 },
     { id: 'g10', name: '10 игр', kind: 'game', n: 10, price: 85, months: 3 },
+    { id: 't4', name: '4 тренировки', kind: 'train', n: 4, price: 56, months: 1 },
     { id: 't8', name: '8 тренировок', kind: 'train', n: 8, price: 108, months: 2 }
   ];
   const SINGLES = [
@@ -236,14 +237,19 @@
   }
 
   function welcome() {
+    const inst = isStandalone() ? '' : `<div class="w-install"><div class="grow"><b>Сначала поставьте на телефон</b><span>Будет иконка на экране и откроется как обычное приложение — так удобнее смотреть.</span></div><button class="btn lime small" data-a="install">Как?</button></div>`;
     return `<div class="welcome">
-      <img class="logo-mark" src="icons/icon.svg" alt="">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <h1>Badminton Space Bratislava</h1>
-        <p>Запись на игры и тренировки, абонементы и анонсы — в одном приложении. Это демо: все данные выдуманы и хранятся только на этом телефоне.</p>
+      <header class="w-top">${HEAD_ART}<div class="brand"><b>BADMINTON</b><span>SPACE BRATISLAVA</span></div></header>
+      <div class="w-body">
+        <div class="w-hi">
+          <div class="kicker">Демо для Маши и Андрея</div>
+          <h1>Привет! Это приложение вашего клуба</h1>
+          <p>Зайдите как участник или как тренер. Внутри можно переключаться и смотреть, как это видят все. Данные выдуманы и хранятся только на этом телефоне.</p>
+        </div>
+        ${inst}
+        <button class="role" data-a="role" data-v="member"><span class="r-ic">${I.racket}</span><span class="grow"><b>Я участник</b><span>Запись на игры и тренировки, абонемент, турнир, чат с тренером.</span></span>${I.chev}</button>
+        <button class="role" data-a="role" data-v="trainer"><span class="r-ic coach">${I.people}</span><span class="grow"><b>Я тренер</b><span>Отметить пришедших, принять наличные, расписание, объявления.</span></span>${I.chev}</button>
       </div>
-      <button class="role" data-a="role" data-v="member"><b>Я участник</b><span>Записаться, купить абонемент, турнир. Вход как «Аня».</span></button>
-      <button class="role" data-a="role" data-v="trainer"><b>Я тренер</b><span>Режим Маши: отметить пришедших, принять наличные, расписание, объявления.</span></button>
     </div>`;
   }
   function logoSvg(size) {
@@ -426,7 +432,7 @@
           </div>
           <div class="btns"><button class="btn light" data-a="ics" data-id="${s.id}">${I.cal} В календарь</button><button class="btn light" data-a="place">${I.pin} Дорога и парковка</button></div>
           <button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>` :
-        isFull(s) ? `<button class="btn ghost block" data-a="wait" data-id="${s.id}">В лист ожидания</button>` : `<button class="btn block" data-a="book" data-id="${s.id}">Записаться</button>`}
+        isFull(s) ? `<button class="btn ghost block" data-a="wait" data-id="${s.id}">В лист ожидания</button>` : `<button class="btn lime block" data-a="book" data-id="${s.id}">Записаться</button>`}
         <button class="btn light block" data-a="chat" data-v="${S.me}" data-side="member">Вопрос по занятию — написать Маше</button>
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
@@ -452,11 +458,11 @@
     }
     if (m.balance !== 0) html += balanceNotice(m);
     pend.forEach((r) => { const p = PRODUCTS.find((x) => x.id === r.product); html += `<div class="notice blue"><div class="grow"><b>${esc(p.name)} — ждёт Машу</b><br>Отдайте ${p.price} € наличными на корте, Маша отметит — и абонемент появится здесь.</div></div>`; });
-    html += `<div class="section">Купить пакет<small>цены — пример</small></div>`;
+    html += `<div class="section">Купить пакет<small>предложение, Маша поправит</small></div>`;
     html += PRODUCTS.map((p) => {
       const full = p.n * PRICES[p.kind];
       return `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(p.name)}</div><div class="meta">${p.price} € вместо ${full} € · ${p.months} мес.</div></div>
-        <button class="btn" data-a="buy" data-v="${p.id}" style="min-width:86px">${p.price} €</button></div></div>`;
+        <button class="btn lime" data-a="buy" data-v="${p.id}" style="min-width:86px">${p.price} €</button></div></div>`;
     }).join('');
     html += `<div class="card"><div class="row"><div class="grow"><div class="title">Индивидуально с Машей</div><div class="meta">Одна — 50 €/ч, вдвоём — 60 €/ч. Время договариваем в личке.</div></div></div>
       <button class="btn light block" data-a="chat" data-v="${S.me}" data-side="member">Написать Маше</button></div>`;
@@ -475,7 +481,7 @@
           <button class="opt on" data-a="buy-cash" data-v="${p.id}"><span class="radio"></span><span class="grow"><b>Наличными Маше</b><div class="meta">Отдаёте на корте, она подтверждает в приложении</div></span></button>
           <button class="opt" data-a="buy-card" data-v="${p.id}"><span class="radio"></span><span class="grow"><b>Картой / Apple Pay / Google Pay</b><div class="meta">Сразу, без Маши — появится в полной версии</div></span></button>
         </div>
-        <button class="btn red block" data-a="buy-cash" data-v="${p.id}">Оплачу наличными</button>
+        <button class="btn lime block" data-a="buy-cash" data-v="${p.id}">Оплачу наличными</button>
         <button class="btn ghost block" data-a="close">Отмена</button>`;
     };
   }
@@ -487,11 +493,11 @@
     let html = `<h1 class="page">Анонсы</h1>
       <div class="card dark tourney">
         <img class="tourney-img" src="img/tournament.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <div class="kicker" style="color:#F2B8B5">Турнир</div>
+        <div class="kicker" style="color:var(--lime)">Турнир</div>
         <div class="display" style="font-size:23px;font-weight:800;line-height:1.2">${esc(t.title)}</div>
-        <div style="font-size:14px;line-height:1.5;color:#E8DEDC">${esc(t.date)}${t.fee ? ' · взнос ' + esc(t.fee) : ''} · пары подбираем по уровню. Зарегистрировано: ${Object.keys(t.registered).length}.</div>
+        <div style="font-size:14px;line-height:1.5;color:#D3EDE2">${esc(t.date)}${t.fee ? ' · взнос ' + esc(t.fee) : ''} · пары подбираем по уровню. Зарегистрировано: ${Object.keys(t.registered).length}.</div>
         ${myReg ? `<span class="tag green" style="align-self:flex-start">Вы участвуете${myReg.seeking ? ' · ищете пару' : myReg.partner ? ' · пара: ' + esc(member(myReg.partner).name) : ''}</span>` : ''}
-        <button class="btn" style="background:#fff;color:#2B1A17" data-a="tourney">${myReg ? 'Изменить регистрацию' : 'Зарегистрироваться'}</button>
+        <button class="btn lime" data-a="tourney">${myReg ? 'Изменить регистрацию' : 'Зарегистрироваться'}</button>
         ${seekers.length ? `<div style="font-size:13px;color:#E8DEDC">Ищут пару: ${seekers.map(([id, r]) => esc(member(id).name) + ' (' + esc(r.level.toLowerCase()) + ')').join(', ')}</div>` : ''}
       </div>`;
     html += `<div class="card media-card">
@@ -513,7 +519,7 @@
             <button class="opt ${r.seeking ? 'on' : ''}" data-a="t-seek"><span class="radio"></span><span class="grow"><b>Ищу пару</b><div class="meta">Вас увидят другие, Маша поможет подобрать по уровню</div></span></button>
             ${seekers.map(([id, x]) => `<button class="opt ${r.partner === id ? 'on' : ''}" data-a="t-partner" data-v="${id}"><span class="radio"></span><span class="grow"><b>Играть с: ${esc(member(id).name)}</b><div class="meta">${esc(x.level)} · тоже ищет пару</div></span></button>`).join('')}
           </div></div>
-        <button class="btn red block" data-a="t-save">${t.registered[S.me] ? 'Сохранить' : 'Зарегистрироваться'}</button>
+        <button class="btn lime block" data-a="t-save">${t.registered[S.me] ? 'Сохранить' : 'Зарегистрироваться'}</button>
         ${t.registered[S.me] ? '<button class="btn danger block" data-a="t-leave">Отменить участие</button>' : ''}
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
@@ -562,6 +568,7 @@
           const offer = n.offer && sess(n.offer);
           let actions = '';
           if (s && !n.done && s.booked.includes(S.me)) actions = `<div class="btns" style="margin-top:8px"><button class="btn small green" data-a="ask-yes" data-v="${n.id}">Иду</button><button class="btn small danger" data-a="ask-no" data-v="${n.id}">Не смогу</button></div>`;
+          if (n.week) actions = `<div class="btns" style="margin-top:8px"><button class="btn small lime" data-a="goto-book">Открыть запись</button></div>`;
           if (offer && !n.done) actions = `<div class="btns" style="margin-top:8px"><button class="btn small green" data-a="offer-yes" data-v="${n.id}">Беру место</button><button class="btn small light" data-a="offer-no" data-v="${n.id}">Не надо</button></div>`;
           return `<div class="li" style="align-items:flex-start;flex-direction:column;gap:2px"><div class="meta">${dayLabel(new Date(n.at))} · ${hm(new Date(n.at))}</div><div style="font-size:14.5px;line-height:1.45;${n.read ? '' : 'font-weight:600'}">${esc(n.text)}</div>${n.doneText ? `<div class="meta">${esc(n.doneText)}</div>` : ''}${actions}</div>`;
         }).join('')}</div>` : emptyState('Тишина', 'Уведомлений пока нет.')}
@@ -611,7 +618,7 @@
     return () => {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       return `<h2>Поставить на телефон</h2>
-        ${deferredPrompt ? '<button class="btn red block" data-a="install-now">Установить</button>' : ''}
+        ${deferredPrompt ? '<button class="btn lime block" data-a="install-now">Установить</button>' : ''}
         <div class="card"><b>iPhone (Safari)</b><div class="meta" style="line-height:1.6">1. Нажмите «Поделиться» (квадрат со стрелкой вверх). Он внизу экрана или вверху слева — зависит от iPhone и настроек Safari.<br>2. В открывшемся меню пролистайте вниз и нажмите «Ещё» / «Показать больше».<br>3. «На экран “Домой”».<br>4. «Добавить» — появится иконка с воланом.</div></div>
         <div class="card"><b>Android (Chrome)</b><div class="meta" style="line-height:1.6">1. Меню ⋮ справа сверху.<br>2. «Установить приложение» или «Добавить на главный экран».</div></div>
         ${ios ? '<div class="sub">Вы на iPhone: откройте эту ссылку именно в Safari.</div>' : ''}
@@ -681,7 +688,7 @@
     const items = [];
     if (who && who.balance < 0) items.push({ id: 'debt', name: 'Погасить долг', note: 'разовые и поздние отмены', price: -who.balance });
     SINGLES.forEach((x) => items.push({ id: x.id, name: x.name, note: 'спишется с баланса за запись', price: x.price }));
-    PRODUCTS.forEach((p) => items.push({ id: p.id, name: 'Абонемент «' + p.name + '»', note: p.months + ' мес. · пример цены', price: p.price }));
+    PRODUCTS.forEach((p) => items.push({ id: p.id, name: 'Абонемент «' + p.name + '»', note: p.months + ' мес. · предложение', price: p.price }));
     if (!items.find((x) => x.id === kassa.item)) kassa.item = items[0].id;
     const it = items.find((x) => x.id === kassa.item);
     let html = `<h1 class="page">Касса</h1>
@@ -774,7 +781,7 @@
       <div class="section">Шаблон недели</div>
       <div class="sub">Расписание повторяется само каждую неделю. Меняйте только исключения.</div>
       <div class="list">${S.template.map((t) => `<div class="li"><span class="grow"><b>${DOW_LONG[t.dow][0].toUpperCase() + DOW_LONG[t.dow].slice(1)}, ${t.time}</b><div class="meta">${KIND[t.kind]} · ${t.cap} мест</div></span><button class="switch ${t.on ? 'on' : ''}" data-a="tpl" data-v="${t.id}" aria-label="Включить" aria-pressed="${t.on}"></button></div>`).join('')}</div>
-      <button class="btn light block" data-a="tpl-publish">Опубликовать следующую неделю</button>
+      <button class="btn block" data-a="tpl-publish">Открыть запись на следующую неделю</button><div class="sub">Всем участникам придёт уведомление «Запись открыта» — и тем, у кого абонемент: им тоже нужно выбрать занятия.</div>
       <div class="section">Приложение</div>
       <div class="list"><button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button></div>
       <div class="section">Демо</div>
@@ -971,7 +978,14 @@
       $('#ann-title').value = ''; $('#ann-text').value = ''; toast('Отправлено ' + who + '. Появилось в «Анонсах».');
     },
     'tpl': (el) => { const t = S.template.find((x) => x.id === el.dataset.v); t.on = !t.on; },
-    'tpl-publish': () => { const n = S.template.filter((t) => t.on).length; const from = addDays(startOfDay(new Date()), 7 - ((new Date().getDay() + 6) % 7)); toast('Неделя с ' + dmy(from) + ' опубликована: ' + n + ' занятий. Постоянные записи проставлены.'); }
+    'tpl-publish': () => {
+      const n = S.template.filter((t) => t.on).length;
+      const from = addDays(startOfDay(new Date()), 7 - ((new Date().getDay() + 6) % 7));
+      const m = me();
+      notify('Открыта запись на неделю с ' + dmy(from) + ': ' + n + ' занятий.' + (m.pass ? ' По абонементу тоже выберите, куда идёте, — занятие спишется при записи.' : ' Записывайтесь, пока есть места.'), { week: true });
+      toast('Неделя с ' + dmy(from) + ' опубликована. Уведомление ушло всем участникам: ' + S.members.length + '.');
+    },
+    'goto-book': () => { S.role = 'member'; S.tab = 'book'; closeSheet(); window.scrollTo(0, 0); },
   };
 
   let annDraft = null;
