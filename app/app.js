@@ -63,7 +63,6 @@
   function seed() {
     const today = startOfDay(new Date());
     const template = [
-      { id: 'tp1', dow: 2, time: '19:00', kind: 'game', cap: 16, on: true },
       { id: 'tp2', dow: 3, time: '08:00', kind: 'train', cap: 12, on: true },
       { id: 'tp3', dow: 4, time: '09:00', kind: 'train', cap: 12, on: true },
       { id: 'tp4', dow: 6, time: '10:00', kind: 'game', cap: 24, on: true },
@@ -95,13 +94,12 @@
     }
     const find = (dow, time, week = 0) => sessions.filter((s) => { const d = new Date(s.start); return d.getDay() === dow && hm(d) === time; })[week];
     const put = (s, ids, extra) => { if (!s) return; ids.forEach((id) => { const m = members.find((x) => x.id === id); s.booked.push(id); s.pay[id] = m.pass && m.pass.kind === s.kind ? 'pass' : 'single'; }); s.extra = extra; };
-    put(find(2, '19:00'), ['oleg', 'katya', 'dima', 'max', 'sasha'], 6);
-    put(find(3, '08:00'), ['oleg', 'katya'], 1);
+    // counts as in the club bot on 2026-12-15: Wed 3/12, Thu 3/12, Sat 2/24, Sun 10:00 0/20, Sun 11:00 1/24 (Anya adds one each)
+    put(find(3, '08:00'), ['oleg', 'katya', 'max'], 0);
     put(find(4, '09:00'), ['oleg', 'max'], 0);
     put(find(6, '10:00'), ['ira'], 0);
-    put(find(0, '10:00'), ['lena', 'pavel', 'viktor', 'nadia'], 16);
+    put(find(0, '10:00'), [], 0);
     put(find(0, '11:00'), [], 0);
-    put(find(0, '12:00'), ['sasha', 'katya'], 7);
     // Anya's bookings
     const thu = find(4, '09:00'); if (thu) { thu.booked.push('anya'); thu.pay.anya = 'single'; }
     const sat = find(6, '10:00'); if (sat) { sat.booked.push('anya'); sat.pay.anya = 'pass'; }
@@ -110,7 +108,7 @@
 
     const firstMine = [thu, sat, sun].filter(Boolean).sort((a, b) => new Date(a.start) - new Date(b.start))[0];
     return {
-      v: 4, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
+      v: 5, seededAt: today.toISOString(), role: null, me: 'anya', tab: 'book', ttab: 'sessions', filter: 'all',
       template, members, sessions,
       recurring: [],
       remind: true,
@@ -128,7 +126,7 @@
       requests: [{ id: uid(), who: 'lena', product: 'g10', at: new Date().toISOString() }],
       inbox: firstMine ? [{ id: uid(), at: new Date().toISOString(), text: 'Напоминание: ' + dayLabel(new Date(firstMine.start)) + ' в ' + hm(new Date(firstMine.start)) + ' — ' + KIND[firstMine.kind].toLowerCase() + '. Ты идёшь?', ask: firstMine.id, read: false }] : [],
       news: [
-        { id: 'n1', at: today.toISOString(), title: 'Расписание на две недели открыто', text: 'В воскресенье добавили второй корт на 10:00. Записывайтесь заранее — тренировки разбирают быстро.', pinned: false }
+        { id: 'n1', at: today.toISOString(), title: 'Расписание на неделю открыто', text: 'Тренировки в среду и четверг утром, игры в субботу и воскресенье. Записывайтесь заранее.', pinned: false }
       ],
       tournament: { title: 'Новогодний турнир пар', date: '28 декабря, 12:00', fee: '', registered: { oleg: { level: 'Средний', partner: 'katya' }, katya: { level: 'Любитель', partner: 'oleg' }, dima: { level: 'Продвинутый', seeking: true }, ira: { level: 'Средний', seeking: true } } }
     };
@@ -140,7 +138,7 @@
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s.v === 4 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
+        if (s.v === 5 && (Date.now() - new Date(s.seededAt)) / 864e5 < 6) return s;
       }
     } catch (e) { /* ignore */ }
     return seed();

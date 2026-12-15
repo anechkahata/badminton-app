@@ -29,6 +29,18 @@ Tournament date in the demo (28 Dec, 12:00) is a placeholder chosen by the owner
 
 Payments: mostly cash to Masha at the court (owner, 2026-12-15).
 
+## Weekly schedule (source: the club bot, screenshot by the owner 2026-12-15)
+| Day | Time | Format | Seats |
+|---|---|---|---|
+| Wednesday | 08:00–09:00 | Тренировка, 15 € | 12 |
+| Thursday | 09:00–10:00 | Тренировка, 15 € | 12 |
+| Saturday | 10:00–11:00 | Игра, 10 € | 24 |
+| Sunday | 10:00–11:00 | Игра, 10 € | 20 |
+| Sunday | 11:00–12:00 | Игра, 10 € | 24 |
+
+All sessions are 1 hour. Bookings that week: Wed 3/12, Thu 3/12, Sat 2/24, Sun 10:00 0/20, Sun 11:00 1/24.
+The demo uses invented member names, not the real people from the bot.
+
 ## Rules (source: the club bot's info text)
 - Book any day/time while seats are free.
 - Cancel free no later than 24 h before start.
