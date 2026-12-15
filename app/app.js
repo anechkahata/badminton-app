@@ -5,7 +5,7 @@
   'use strict';
 
   const KEY = 'bsb-demo-v1';
-  const PRICES = { game: 10, train: 15, combo: 20 };
+  const PRICES = { game: 10, train: 15, combo: 20, ind: 50, pair: 60 };
   const KIND = { game: 'Игра', train: 'Тренировка', combo: 'Тренировка + игра' };
   const DUR = { game: '1 ч', train: '1 ч', combo: '1,5 ч' };
   const DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -145,7 +145,20 @@
     return seed();
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+  const PRICES0 = Object.assign({}, PRICES);
+  const PRODUCTS0 = PRODUCTS.map((p) => Object.assign({}, p));
+  function plural(n, kind) {
+    const f = kind === 'game' ? ['игра', 'игры', 'игр'] : ['тренировка', 'тренировки', 'тренировок'];
+    const a = n % 10, b = n % 100;
+    return n + ' ' + (a === 1 && b !== 11 ? f[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? f[1] : f[2]);
+  }
+  function applyPrices() {
+    Object.assign(PRICES, PRICES0, S.prices || {});
+    PRODUCTS.splice(0, PRODUCTS.length, ...(S.products || PRODUCTS0).map((p) => Object.assign({}, p, { name: plural(p.n, p.kind) })));
+    SINGLES[0].price = PRICES.game; SINGLES[1].price = PRICES.train;
+  }
   S = load();
+  applyPrices();
 
   /* ---------- model helpers ---------- */
   const member = (id) => S.members.find((m) => m.id === id);
@@ -265,7 +278,7 @@
       <g transform="translate(126 44) rotate(48) scale(.5)" opacity=".92"><g><ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56" stroke="#fff" stroke-width="1.2" opacity=".5"/><rect x="-2.6" y="7" width="5.2" height="34" rx="2" fill="#fff"/><rect x="-3.8" y="30" width="7.6" height="22" rx="3" fill="#E0483A"/><animateTransform class="anim" attributeName="transform" type="rotate" values="-22;0;0;-22" keyTimes="0;.16;.84;1" dur="2.6s" repeatCount="indefinite"/></g></g>
       <g transform="translate(332 44) rotate(-48) scale(.5)" opacity=".92"><g><ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56" stroke="#fff" stroke-width="1.2" opacity=".5"/><rect x="-2.6" y="7" width="5.2" height="34" rx="2" fill="#fff"/><rect x="-3.8" y="30" width="7.6" height="22" rx="3" fill="#E0483A"/><animateTransform class="anim" attributeName="transform" type="rotate" values="0;0;22;0;0" keyTimes="0;.34;.5;.66;1" dur="2.6s" repeatCount="indefinite"/></g></g>
       <g class="shuttle-fly"><g><path d="M-15 -6.5 L-15 6.5 L-3 3.2 L-3 -3.2 Z" fill="#fff"/><path d="M-15 -2.2 L-3 -1 M-15 2.2 L-3 1" stroke="#0F6B57" stroke-width=".8" opacity=".5"/><circle cx="0.5" cy="0" r="4.3" fill="#E0483A"/></g>
-        <animateMotion path="M140 30 Q 232 2 318 30" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".35 0 .65 1;.35 0 .65 1" dur="2.6s" rotate="auto" repeatCount="indefinite"/></g>
+        <animateMotion path="M140 30 Q 232 2 318 30 Q 232 2 140 30" keyPoints="0;.5;1" keyTimes="0;.5;1" calcMode="spline" keySplines=".35 0 .65 1;.35 0 .65 1" dur="2.6s" rotate="auto" repeatCount="indefinite"/></g>
     </svg>`;
   function av(m, size) {
     const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px"` : '';
@@ -464,7 +477,7 @@
       return `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(p.name)}</div><div class="meta">${p.price} € вместо ${full} € · ${p.months} мес.</div></div>
         <button class="btn lime" data-a="buy" data-v="${p.id}" style="min-width:86px">${p.price} €</button></div></div>`;
     }).join('');
-    html += `<div class="card"><div class="row"><div class="grow"><div class="title">Индивидуально с Машей</div><div class="meta">Одна — 50 €/ч, вдвоём — 60 €/ч. Время договариваем в личке.</div></div></div>
+    html += `<div class="card"><div class="row"><div class="grow"><div class="title">Индивидуально с Машей</div><div class="meta">Одна — ${PRICES.ind} €/ч, вдвоём — ${PRICES.pair} €/ч. Время договариваем в личке.</div></div></div>
       <button class="btn light block" data-a="chat" data-v="${S.me}" data-side="member">Написать Маше</button></div>`;
     return html;
   }
@@ -757,6 +770,29 @@
     };
   }
 
+  let priceDraft = null;
+  function pricesSheet() {
+    if (!priceDraft) priceDraft = { game: PRICES.game, train: PRICES.train, ind: PRICES.ind, pair: PRICES.pair, products: PRODUCTS.map((p) => ({ id: p.id, kind: p.kind, n: p.n, price: p.price, months: p.months })) };
+    const d = priceDraft;
+    const num = (k, v, i, label) => `<label class="pf"><span>${label}</span><input type="number" inputmode="decimal" min="0" value="${v}" data-input="price" data-k="${k}" data-i="${i}"></label>`;
+    return `<h2>Цены</h2>
+      <div class="sub">Меняются сразу у всех: в записи, кассе и абонементах. Уже купленные абонементы не меняются.</div>
+      <div class="section">Разовые занятия, € за час</div>
+      <div class="card"><div class="pf-row">${num('game', d.game, -1, 'Игра')}${num('train', d.train, -1, 'Тренировка')}</div>
+        <div class="pf-row">${num('ind', d.ind, -1, 'Индивидуально')}${num('pair', d.pair, -1, 'Вдвоём с тренером')}</div></div>
+      <div class="section">Абонементы</div>
+      ${d.products.map((p, i) => {
+        const full = p.n * (p.kind === 'game' ? d.game : d.train);
+        const save = full ? Math.round((1 - p.price / full) * 100) : 0;
+        return `<div class="card">
+          <div class="row between"><b>${plural(+p.n || 0, p.kind)}</b><button class="btn small ghost" data-a="price-del" data-v="${i}">Убрать</button></div>
+          <div class="pf-row">${num('n', p.n, i, 'Занятий')}${num('price', p.price, i, 'Цена, €')}${num('months', p.months, i, 'Срок, мес.')}</div>
+          <div class="meta">${(p.price / (p.n || 1)).toFixed(2).replace('.', ',')} € за занятие · ${save > 0 ? 'скидка ' + save + ' %' : 'без скидки'} к разовой цене</div></div>`;
+      }).join('')}
+      <div class="btns"><button class="btn light" data-a="price-add" data-v="game">+ Абонемент на игры</button><button class="btn light" data-a="price-add" data-v="train">+ На тренировки</button></div>
+      <button class="btn lime block" data-a="price-save">Сохранить цены</button>
+      <button class="btn ghost block" data-a="price-cancel">Отмена</button>`;
+  }
   function tMore() {
     const month = S.payments.filter((p) => new Date(p.at).getMonth() === new Date().getMonth());
     const revenue = month.reduce((a, p) => a + p.sum, 0);
@@ -782,6 +818,8 @@
       <div class="sub">Расписание повторяется само каждую неделю. Меняйте только исключения.</div>
       <div class="list">${S.template.map((t) => `<div class="li"><span class="grow"><b>${DOW_LONG[t.dow][0].toUpperCase() + DOW_LONG[t.dow].slice(1)}, ${t.time}</b><div class="meta">${KIND[t.kind]} · ${t.cap} мест</div></span><button class="switch ${t.on ? 'on' : ''}" data-a="tpl" data-v="${t.id}" aria-label="Включить" aria-pressed="${t.on}"></button></div>`).join('')}</div>
       <button class="btn block" data-a="tpl-publish">Открыть запись на следующую неделю</button><div class="sub">Всем участникам придёт уведомление «Запись открыта» — и тем, у кого абонемент: им тоже нужно выбрать занятия.</div>
+      <div class="section">Цены</div>
+      <div class="list"><button class="li" data-a="prices"><span class="grow"><b>Цены на занятия и абонементы</b><div class="meta">Игра ${PRICES.game} € · тренировка ${PRICES.train} € · абонементов: ${PRODUCTS.length}</div></span>${I.chev}</button></div>
       <div class="section">Приложение</div>
       <div class="list"><button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button></div>
       <div class="section">Демо</div>
@@ -810,7 +848,7 @@
     'close': closeSheet,
     'close-bg': (el, ev) => { if (ev.target === el) closeSheet(); },
     'role': (el) => { S.role = el.dataset.v; closeSheet(); window.scrollTo(0, 0); },
-    'reset': () => { if (confirm('Сбросить демо-данные?')) { const r = S.role; S = seed(); S.role = r; closeSheet(); toast('Демо сброшено'); } },
+    'reset': () => { if (confirm('Сбросить демо-данные?')) { const r = S.role; S = seed(); S.role = r; applyPrices(); closeSheet(); toast('Демо сброшено'); } },
     'tab': (el) => { S.tab = el.dataset.v; window.scrollTo(0, 0); },
     'ttab': (el) => { S.ttab = el.dataset.v; window.scrollTo(0, 0); },
     'filter': (el) => { S.filter = el.dataset.v; },
@@ -985,6 +1023,16 @@
       notify('Открыта запись на неделю с ' + dmy(from) + ': ' + n + ' занятий.' + (m.pass ? ' По абонементу тоже выберите, куда идёте, — занятие спишется при записи.' : ' Записывайтесь, пока есть места.'), { week: true });
       toast('Неделя с ' + dmy(from) + ' опубликована. Уведомление ушло всем участникам: ' + S.members.length + '.');
     },
+    'prices': () => { priceDraft = null; openSheet(pricesSheet); },
+    'price-add': (el) => { priceDraft.products.push({ id: 'p' + uid(), kind: el.dataset.v, n: 5, price: 5 * (el.dataset.v === 'game' ? priceDraft.game : priceDraft.train), months: 2 }); },
+    'price-del': (el) => { priceDraft.products.splice(+el.dataset.v, 1); },
+    'price-cancel': () => { priceDraft = null; closeSheet(); },
+    'price-save': () => {
+      const d = priceDraft, pos = (v) => Math.max(0, Number(v) || 0);
+      S.prices = { game: pos(d.game), train: pos(d.train), ind: pos(d.ind), pair: pos(d.pair) };
+      S.products = d.products.filter((p) => pos(p.n) > 0 && pos(p.price) > 0).map((p) => ({ id: p.id, kind: p.kind, n: Math.round(pos(p.n)), price: pos(p.price), months: Math.max(1, Math.round(pos(p.months))) }));
+      applyPrices(); priceDraft = null; closeSheet(); toast('Цены сохранены — участники видят новые.');
+    },
     'goto-book': () => { S.role = 'member'; S.tab = 'book'; closeSheet(); window.scrollTo(0, 0); },
   };
 
@@ -1032,6 +1080,11 @@
     img.src = URL.createObjectURL(ev.target.files[0]);
   });
   document.addEventListener('input', (ev) => {
+    if (ev.target.dataset.input === 'price' && priceDraft) {
+      const k = ev.target.dataset.k, i = +ev.target.dataset.i;
+      if (i < 0) priceDraft[k] = ev.target.value; else priceDraft.products[i][k] = ev.target.value;
+      return;
+    }
     if (ev.target.dataset.input === 'pq') {
       peopleQuery = ev.target.value;
       const pos = ev.target.selectionStart;

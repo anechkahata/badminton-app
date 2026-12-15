@@ -332,3 +332,11 @@ img.avatar { object-fit: cover; }
 .notice.amber b { color: var(--ink); }
 .btn.lime.small { min-height: 40px; font-size: 14px; }
 .btn.red { background: var(--court); color: #fff; }
+
+/* cancel button: no gap between title and countdown */
+.btn.outline { gap: 0; padding-top: 6px; padding-bottom: 6px; }
+.btn-sub { margin-top: 0; line-height: 1.2; }
+/* price editor */
+.pf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.pf { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.pf input { border: 1.5px solid #CFDCE4; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); background: #fff; width: 100%; box-sizing: border-box; }
