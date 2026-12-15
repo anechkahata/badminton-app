@@ -39,6 +39,14 @@ Payments: mostly cash to Masha at the court (owner, 2026-12-15).
 Národné Tenisové Centrum, Príkopova 6, Bratislava —
 https://www.google.com/maps/search/?api=1&query=Príkopova+6+Bratislava
 
+## Parking (owner, 2026-12-15)
+- Street parking around NTC: paid, about 1.5–2 €/h.
+- Underground garage of NTC: ask the NTC reception for a parking card, put a 5 € deposit on it →
+  2 h free. Whether the deposit is refundable: unknown.
+- A Zlavomat listing says the NTC underground garage is closed to the public during cultural, social
+  and sports events (third-party source, may be dated).
+- Venue's legal name: Národné tenisové centrum, a.s. (NTC), Príkopova 6, 831 03 Bratislava.
+
 ## Unknown / to ask Masha
 - Tournament dates, format and entry fee.
 - Whether she wants passes at all, and which ones.

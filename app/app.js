@@ -10,7 +10,7 @@
   const DUR = { game: '1 ч', train: '1 ч', combo: '1,5 ч' };
   const DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   const DOW_LONG = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
-  const PLACE = 'Národné Tenisové Centrum, Príkopova 6';
+  const PLACE = 'Národné tenisové centrum (NTC), Príkopova 6';
   const MAP = 'https://www.google.com/maps/search/?api=1&query=Pr%C3%ADkopova+6+Bratislava';
   const TG = 'https://t.me/+AA39mXEMmfhhZTUy';
   const IG = 'https://www.instagram.com/masha.diptan/';
@@ -237,6 +237,24 @@
       <g transform="translate(86 70) rotate(40)"><ellipse cx="0" cy="-14" rx="15" ry="19" fill="none" stroke="#2B1A17" stroke-width="4"/><path d="M-11 -14h22M0 -32v36M-8 -27l16 26M8 -27l-16 26" stroke="#2B1A17" stroke-width="1.2" opacity=".4"/><rect x="-2.5" y="5" width="5" height="30" rx="2.5" fill="#2B1A17"/></g>
     </svg>`;
   }
+  const HEAD_ART = `<svg class="head-art" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <path d="M-10 112 L410 96 M250 120 L300 92 M330 120 L360 94" stroke="#fff" stroke-width="2.5" opacity=".55" fill="none"/>
+      <g transform="translate(266 34) rotate(-75) scale(.72)" opacity=".85">
+        <ellipse cx="0" cy="-22" rx="22" ry="29" fill="none" stroke="#fff" stroke-width="3"/>
+        <path d="M-16 -42 16 -2 M16 -42 -16 -2 M-21 -22h42 M0 -50v56 M-12 -46 12 -46" stroke="#fff" stroke-width="1" opacity=".55"/>
+        <rect x="-2.5" y="7" width="5" height="34" rx="2" fill="#fff"/>
+        <rect x="-3.5" y="30" width="7" height="22" rx="3" fill="#E0483A"/>
+      </g>
+      <g transform="translate(190 24) rotate(-140)"><path d="M-6 -2h12l-3 14h-6z" fill="#fff"/><circle cx="0" cy="16" r="4.5" fill="#E0483A"/></g>
+      <path d="M170 14l-8-6M178 10l-3-8M164 22l-9-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    </svg>`;
+  function seatDots(s) {
+    const free = Math.max(0, s.cap - taken(s));
+    let out = '';
+    for (let i = 0; i < s.cap; i++) out += `<i class="seat ${i < free ? 'free' : ''}"></i>`;
+    return `<div class="seats" aria-hidden="true">${out}</div>`;
+  }
+  const KIND_TAG = { game: ['Игра', 'k-game'], train: ['С тренером', 'k-train'], combo: ['Тренировка + игра', 'k-combo'] };
   function header(extraRight) {
     const unread = S.inbox.filter((n) => !n.read).length;
     const tr = S.role === 'trainer';
@@ -244,6 +262,7 @@
       <div class="brand"><b>BADMINTON</b><span>${tr ? 'РЕЖИМ ТРЕНЕРА' : 'SPACE BRATISLAVA'}</span></div>
       ${extraRight || ''}
       ${tr ? '' : `<button class="icon-btn" data-a="inbox" aria-label="Уведомления">${I.bell}${unread ? `<span class="dot">${unread}</span>` : ''}</button>`}
+      ${tr ? '' : HEAD_ART}
       <svg class="swoosh" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C 120 4, 280 4, 400 30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/></svg>
     </header>`;
   }
@@ -283,20 +302,21 @@
     const price = passFits(m, s.kind) ? '1 занятие с абонемента' : PRICES[s.kind] + ' €';
     const myGuests = s.guests.filter((g) => g.by === m.id).length;
     let btn;
-    if (mine) btn = `<button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>`;
+    if (mine) btn = `<button class="btn outline block" data-a="cancel" data-id="${s.id}">Отменить запись</button>`;
     else if (waiting) btn = `<button class="btn ghost block" data-a="unwait" data-id="${s.id}">Вы в листе ожидания · выйти</button>`;
     else if (full) btn = `<button class="btn ghost block" data-a="wait" data-id="${s.id}">Мест нет · в лист ожидания</button>`;
-    else btn = `<button class="btn block" data-a="book" data-id="${s.id}">Записаться</button>`;
+    else btn = `<button class="btn lime block" data-a="book" data-id="${s.id}">Записаться</button>`;
+    const d = new Date(s.start);
     return `<article class="card session ${mine ? 'mine' : ''}">
       <button class="card-head" data-a="session" data-id="${s.id}" aria-label="Подробнее: ${esc(KIND[s.kind])} ${esc(sessTitle(s))}">
-        <div class="grow">
-          <div class="kicker">${esc(sessTitle(s))} · ${DUR[s.kind]}</div>
+        <div class="time">${hm(d)}<small>${DUR[s.kind]}</small></div>
+        <div class="grow sess-info">
           <div class="title">${KIND[s.kind]}</div>
           <div class="meta">${s.kind === 'game' ? 'Играем между собой, пары по уровню · ' : esc(s.coach) + ' · '}${price}</div>
         </div>
-        ${mine ? `<span class="tag green">Вы записаны${myGuests ? ' +' + myGuests : ''}</span>` : (s.kind !== 'game' ? `<span class="tag blue">с тренером</span>` : '')}
       </button>
-      <div class="row"><div class="bar ${full ? 'full' : ''}"><i style="width:${pct}%"></i></div><div class="meta" style="font-weight:600">${full ? 'мест нет' : 'свободно ' + left}</div></div>
+      <div class="row between"><span class="seats-label ${full ? 'none' : left <= 2 ? 'few' : ''}">${full ? 'мест нет' : 'свободно ' + left + ' из ' + s.cap}</span>${mine ? `<span class="tag mine-tag">✓ Вы записаны${myGuests ? ' +' + myGuests : ''}</span>` : ''}</div>
+      ${seatDots(s)}
       ${mine && h > 0 ? `<div class="meta">${h >= 24 ? 'Бесплатно отменить ещё ' + fmtLeft(h - 24) : 'Меньше 24 ч — при отмене занятие списывается'}</div>` : ''}
       ${btn}
     </article>`;
@@ -325,7 +345,7 @@
       html += sessionCard(s);
     });
     if (!list.length) html += emptyState('Здесь пока пусто', S.filter === 'mine' ? 'Вы ещё никуда не записаны.' : 'Новых занятий нет.');
-    html += `<a class="place" href="${MAP}" target="_blank" rel="noopener">${I.pin}<span>${PLACE}</span></a>`;
+    html += `<button class="place" data-a="place">${I.pin}<span>${PLACE} · как добраться и парковка</span></button>`;
     return html;
   }
   function emptyState(t, sub) {
@@ -357,7 +377,7 @@
             <div class="row"><div class="field grow"><label for="guest-name">Имя друга</label><input id="guest-name" placeholder="Например, Петя" autocomplete="off"></div></div>
             <button class="btn light" data-a="guest" data-id="${s.id}" ${isFull(s) ? 'disabled' : ''}>+ Записать друга</button>
           </div>
-          <div class="btns"><button class="btn light" data-a="ics" data-id="${s.id}">${I.cal} В календарь</button><a class="btn light" href="${MAP}" target="_blank" rel="noopener">${I.pin} Как добраться</a></div>
+          <div class="btns"><button class="btn light" data-a="ics" data-id="${s.id}">${I.cal} В календарь</button><button class="btn light" data-a="place">${I.pin} Дорога и парковка</button></div>
           <button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>` :
         isFull(s) ? `<button class="btn ghost block" data-a="wait" data-id="${s.id}">В лист ожидания</button>` : `<button class="btn block" data-a="book" data-id="${s.id}">Записаться</button>`}
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
@@ -370,7 +390,7 @@
     const pend = S.requests.filter((r) => r.who === m.id);
     if (m.pass) {
       const dl = daysLeft(m.pass.until);
-      html += `<div class="card red pass-card">
+      html += `<div class="card court pass-card">
         <div class="row between"><span style="font-weight:600;opacity:.9">Мой абонемент</span><span style="font-size:12.5px;opacity:.9">${m.pass.frozen ? 'на паузе' : 'до ' + dmy(new Date(m.pass.until))}</span></div>
         <div class="display" style="font-size:21px;font-weight:800">${esc(m.pass.name)}</div>
         <div class="row" style="align-items:baseline;gap:8px"><span class="display" style="font-size:46px;font-weight:800;line-height:1">${m.pass.left}</span><span>из ${m.pass.total} осталось</span></div>
@@ -471,7 +491,7 @@
         <a class="li" href="${TG}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="grow"><b>Сообщество в Telegram</b><div class="meta">Фото, видео, болталка</div></span>${I.chev}</a>
         <button class="li" data-a="invite"><span class="grow"><b>Позвать друга</b><div class="meta">Первое занятие — ракетка и воланы наши</div></span>${I.chev}</button>
         <button class="li" data-a="install"><span class="grow"><b>Установить на телефон</b><div class="meta">Иконка на экране, как обычное приложение</div></span>${I.chev}</button>
-        <a class="li" href="${MAP}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="grow"><b>Как добраться</b><div class="meta">${PLACE}</div></span>${I.pin}</a>
+        <button class="li" data-a="place"><span class="grow"><b>Как добраться и парковка</b><div class="meta">Бесплатно 2 часа в подземном паркинге NTC</div></span>${I.chev}</button>
       </div>
       <div class="section">Демо</div>
       <div class="btns"><button class="btn light" data-a="role" data-v="trainer">${I.swap} Режим Маши</button><button class="btn ghost" data-a="reset">Сбросить демо</button></div>`;
@@ -492,6 +512,30 @@
         }).join('')}</div>` : emptyState('Тишина', 'Уведомлений пока нет.')}
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
+  }
+
+  function placeSheet() {
+    return () => `<h2>Как добраться и парковка</h2>
+      <div class="card">
+        <div class="kicker">Где играем</div>
+        <div class="title">Národné tenisové centrum (NTC)</div>
+        <div class="meta">Príkopova 6, Bratislava</div>
+        <a class="btn block" href="${MAP}" target="_blank" rel="noopener">${I.pin} Открыть в картах</a>
+      </div>
+      <div class="card park-best">
+        <div class="row"><span class="park-p">P</span><div class="grow"><div class="title">2 часа бесплатно в подземном паркинге</div><div class="meta">Лучший вариант</div></div></div>
+        <ol class="steps">
+          <li>Зайдите на рецепцию Národné tenisové centrum.</li>
+          <li>Попросите парковочную карту.</li>
+          <li>Внесите на неё депозит 5 €.</li>
+          <li>Паркуйтесь в подземном паркинге NTC — 2 часа бесплатно.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="row"><span class="park-p gray">P</span><div class="grow"><div class="title">На улице вокруг</div><div class="meta">Платная парковка, примерно 1,5–2 € в час</div></div></div>
+      </div>
+      <div class="notice amber">Во время больших турниров и концертов в NTC подземный паркинг могут закрывать для посетителей — тогда только улица.</div>
+      <button class="btn ghost block" data-a="close">Понятно</button>`;
   }
 
   function installSheet() {
@@ -774,6 +818,7 @@
       const data = { title: 'Badminton Space Bratislava', text: 'Пойдём на бадминтон! Ракетку и воланы дадут.', url: location.href };
       try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('Ссылка скопирована.'); } } catch (e) { /* cancelled */ }
     },
+    'place': () => openSheet(placeSheet()),
     'install': () => openSheet(installSheet()),
     'install-now': async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; closeSheet(); } },
     'install-hide': () => { S.installHidden = true; },

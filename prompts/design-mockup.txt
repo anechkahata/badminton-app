@@ -1,0 +1,13 @@
+Design a modern, playful but clean mobile app screen (iPhone, 1179x2556 portrait) for a small badminton club booking app "Badminton Space Bratislava". The attached image is the CURRENT boring version of the same screen — keep the same content and structure, but redesign the look to be more lively and badminton-themed.
+
+Screen content (Russian UI text, keep it exactly):
+- Header: "BADMINTON" / "SPACE BRATISLAVA", a pill "7 / 10" with a small shuttlecock icon (pass balance), a bell icon.
+- Title "Запись", filter chips: "Все", "Игры", "Тренировки", "Мои".
+- Section "Сегодня 15.12": card — time "19:00", "Игра", "Играем между собой, пары по уровню · 1 занятие с абонемента", seats "свободно 5 из 16", button "Записаться".
+- Section "Завтра 16.12": card — "08:00", "Тренировка", "Маша · 15 €", "свободно 9 из 12", button "Записаться".
+- Card "Чт 17.12 09:00 Тренировка" with a badge "Вы записаны" and button "Отменить запись".
+- Bottom tab bar: "Запись" (shuttlecock icon), "Абонемент", "Анонсы", "Кабинет".
+
+Style direction: badminton court energy — court green or deep teal accents, crisp white court lines used sparingly as graphic detail, shuttlecock-white, a bright energetic accent (e.g. lime or coral) for the main booking button, big bold time numbers, seats shown as small shuttlecock dots, rounded cards, no photos, flat vector, no gradient washes, high contrast, readable Cyrillic. Club colors to respect: light sky blue, dark brown, red racket grip.
+
+Save it as mockup-1.png.

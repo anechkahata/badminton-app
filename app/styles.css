@@ -200,3 +200,67 @@ body.no-tabs #app { padding-bottom: 0; }
 
 .card .chip { background: #EEF1F4; }
 .card .chip.on { background: var(--ink); }
+
+/* parking */
+.park-p { width: 40px; height: 40px; border-radius: 10px; background: #2F6FAE; color: #fff; font-family: Manrope, sans-serif; font-weight: 800; font-size: 22px; display: grid; place-items: center; flex: none; }
+.park-p.gray { background: #8A9AA8; }
+.park-best { box-shadow: inset 0 0 0 2px #9FD3B0; }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.45; }
+button.place { border: none; background: none; width: 100%; }
+
+/* ===== theme «Лёгкий полёт» (GPT direction, 2026-12-15) ===== */
+:root {
+  --court: #0F6B57;
+  --court-2: #187354;
+  --lime: #B8E63C;
+  --lime-ink: #1E2A10;
+  --coral: #C34D3C;
+  --sun: #F2C66D;
+  --bg: #DDEFFA;
+}
+body { background: var(--bg); }
+.top:not(.trainer) { background: var(--court); color: #fff; min-height: 112px; align-items: flex-end; padding-top: calc(22px + var(--safe-t)); }
+.top:not(.trainer) .brand b { font-size: 22px; }
+.top:not(.trainer) .swoosh { color: #fff; opacity: .35; }
+.top:not(.trainer)::after { display: none; }
+.top:not(.trainer) .icon-btn { background: #fff; color: var(--ink); }
+.head-art { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.top .pill, .top .icon-btn, .top .brand { z-index: 2; }
+.top .pill { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+.chip.on { background: var(--court); color: #fff; }
+.tab.on { color: var(--court); }
+.btn { transition: transform .12s ease; }
+.btn:active { transform: scale(.98); }
+.btn.lime { background: var(--lime); color: var(--lime-ink); font-size: 16px; min-height: 50px; }
+.btn.outline { background: #fff; color: var(--ink); border: 2px solid var(--court-2); }
+
+.card { border-radius: 20px; box-shadow: 0 1px 2px rgba(15,60,80,.06); }
+.session { padding: 16px 16px 16px; gap: 12px; }
+.session.mine { box-shadow: inset 0 0 0 2px var(--court-2); }
+.card-head { align-items: center; gap: 14px; }
+.time { font-family: Manrope, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 4px; padding-right: 14px; border-right: 2px solid #E4ECF1; }
+.time small { font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.sess-info .title { font-size: 19px; font-weight: 800; }
+.sess-info .meta { margin-top: 2px; line-height: 1.35; }
+.tag.k-game { background: #DFF3E9; color: #12583F; }
+.tag.k-train { background: #FBE3DE; color: #8E2F22; }
+.tag.k-combo { background: #DCEBF8; color: #1F4E7A; }
+.tag.mine-tag { background: var(--court-2); color: #fff; }
+.seats-label { font-size: 13.5px; font-weight: 700; }
+.seats-label.few { background: var(--sun); color: var(--ink); border-radius: 999px; padding: 2px 10px; }
+.seats-label.none { color: var(--coral); }
+.seats { display: flex; flex-wrap: wrap; gap: 4px 3px; }
+.seat { width: 13px; height: 16px; flex: none; background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M3 2h14l-3.2 13H6.2z' fill='none' stroke='%23B9C6CF' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='19.5' r='4.6' fill='none' stroke='%23B9C6CF' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.seat.free { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M3 2h14l-3.2 13H6.2z' fill='%2378D3A9' stroke='%23187354' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 3 9 15M12 3 11 15' stroke='%23187354' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='10' cy='19.5' r='4.6' fill='%23C34D3C' stroke='%23187354' stroke-width='1.4'/%3E%3C/svg%3E"); }
+
+.card.court { background: var(--court); color: #fff; }
+.tourney { background: #23302C; }
+.notice.blue { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #BFE3F5; }
+.welcome { background: var(--court); color: #fff; }
+.welcome p { color: #DDF0E8; }
+.welcome::before { border-color: rgba(255,255,255,.2); }
+.role b { color: var(--ink); }
+
+.btn { background: var(--court); }
+.top .pill { color: var(--ink); }
