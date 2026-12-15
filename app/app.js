@@ -511,7 +511,7 @@
     if (S.ttab === 'kassa') body = tKassa();
     if (S.ttab === 'people') body = tPeople();
     if (S.ttab === 'more') body = tMore();
-    return header() + `<main>${body}</main>` + tabbar([
+    return header(`<button class="pill" data-a="role" data-v="member">${I.swap} Я участник</button>`) + `<main>${body}</main>` + tabbar([
       ['sessions', 'Занятия', I.court], ['kassa', 'Касса', I.wallet], ['people', 'Люди', I.people], ['more', 'Ещё', I.more]
     ], S.ttab, 'ttab');
   }
