@@ -1,0 +1,2 @@
+STYLE C — "Clean club": white background, light sky blue #CFE6F7 only as small tints, dark brown #2B1A17 text, court green #187354 primary button, small 8px radius, thin 1.5px line icons, generous whitespace, very calm and tidy like a quality booking app for a private club. Elegant, not playful.
+Save it as variant-c.png.

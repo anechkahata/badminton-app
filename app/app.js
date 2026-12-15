@@ -14,6 +14,7 @@
   const MAP = 'https://www.google.com/maps/search/?api=1&query=Pr%C3%ADkopova+6+Bratislava';
   const TG = 'https://t.me/+AA39mXEMmfhhZTUy';
   const IG = 'https://www.instagram.com/masha.diptan/';
+  const MASHA = 'https://t.me/masha_diptan';
   const PRODUCTS = [
     { id: 'g5', name: '5 игр', kind: 'game', n: 5, price: 45, months: 2 },
     { id: 'g10', name: '10 игр', kind: 'game', n: 10, price: 85, months: 3 },
@@ -248,6 +249,10 @@
       <g transform="translate(190 24) rotate(-140)"><path d="M-6 -2h12l-3 14h-6z" fill="#fff"/><circle cx="0" cy="16" r="4.5" fill="#E0483A"/></g>
       <path d="M170 14l-8-6M178 10l-3-8M164 22l-9-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
     </svg>`;
+  function av(m, size) {
+    const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px"` : '';
+    return m.photo ? `<img class="avatar" src="${m.photo}" alt=""${st}>` : `<div class="avatar"${st}>${esc(m.name[0])}</div>`;
+  }
   function seatDots(s) {
     const free = Math.max(0, s.cap - taken(s));
     let out = '';
@@ -380,6 +385,7 @@
           <div class="btns"><button class="btn light" data-a="ics" data-id="${s.id}">${I.cal} В календарь</button><button class="btn light" data-a="place">${I.pin} Дорога и парковка</button></div>
           <button class="btn danger block" data-a="cancel" data-id="${s.id}">Отменить запись</button>` :
         isFull(s) ? `<button class="btn ghost block" data-a="wait" data-id="${s.id}">В лист ожидания</button>` : `<button class="btn block" data-a="book" data-id="${s.id}">Записаться</button>`}
+        <a class="btn light block" href="${MASHA}" target="_blank" rel="noopener">Вопрос по занятию — написать Маше</a>
         <button class="btn ghost block" data-a="close">Закрыть</button>`;
     };
   }
@@ -410,7 +416,8 @@
       return `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(p.name)}</div><div class="meta">${p.price} € вместо ${full} € · ${p.months} мес.</div></div>
         <button class="btn" data-a="buy" data-v="${p.id}" style="min-width:86px">${p.price} €</button></div></div>`;
     }).join('');
-    html += `<div class="sub">Индивидуальная тренировка — 50 €/ч, парная — 60 €/ч, запись у Маши в личных сообщениях.</div>`;
+    html += `<div class="card"><div class="row"><div class="grow"><div class="title">Индивидуально с Машей</div><div class="meta">Одна — 50 €/ч, вдвоём — 60 €/ч. Время договариваем в личке.</div></div></div>
+      <a class="btn light block" href="${MASHA}" target="_blank" rel="noopener">Написать Маше</a></div>`;
     return html;
   }
   function balanceNotice(m) {
@@ -474,9 +481,12 @@
     const mine = upcoming().filter((s) => s.booked.includes(m.id) && new Date(s.start) > Date.now());
     const pays = S.payments.filter((p) => p.who === m.id).sort((a, b) => new Date(b.at) - new Date(a.at));
     let html = `<h1 class="page">Мой кабинет</h1>
-      <div class="card"><div class="row"><div class="avatar" style="width:52px;height:52px;font-size:20px">${esc(m.name[0])}</div>
+      <div class="card"><div class="row">
+        <label class="photo-up" aria-label="Загрузить фото">${av(m, 64)}<span class="photo-badge">${m.photo ? 'сменить' : '+ фото'}</span><input type="file" accept="image/*" data-input="photo" hidden></label>
         <div class="grow"><div class="title">${esc(m.name)}</div><div class="meta">Уровень: ${esc(m.level.toLowerCase())}</div></div>
-        <button class="btn small light" data-a="level">Уровень</button></div></div>`;
+        <button class="btn small light" data-a="level">Уровень</button></div></div>
+      <div class="card masha-card"><div class="row"><div class="avatar coach">М</div><div class="grow"><b>Маша · тренер</b><div class="meta">Вопрос, перенос, индивидуальная тренировка</div></div></div>
+        <a class="btn block" href="${MASHA}" target="_blank" rel="noopener">Написать Маше</a></div>`;
     if (m.balance !== 0) html += balanceNotice(m);
     html += `<div class="section">Мои записи<small>${mine.length}</small></div>`;
     html += mine.length ? `<div class="list">${mine.map((s) => `<button class="li" data-a="session" data-id="${s.id}"><span class="grow"><b>${KIND[s.kind]}</b><div class="meta">${esc(sessTitle(s))}${s.pay[m.id] === 'pass' ? ' · с абонемента' : ' · ' + PRICES[s.kind] + ' €'}</div></span><span class="tag green">Иду</span></button>`).join('')}</div>` : emptyState('Записей нет', 'Загляните во вкладку «Запись».');
@@ -590,7 +600,7 @@
       const rows = s.booked.map((mid) => {
         const m = member(mid); const st = s.att[mid] || 'none';
         const how = s.pay[mid] === 'pass' ? 'по абонементу' : 'разово ' + PRICES[s.kind] + ' €';
-        return `<div class="li"><div class="avatar">${esc(m.name[0])}</div><span class="grow"><b>${esc(m.name)}</b><div class="meta">${how}${m.balance < 0 ? ' · долг ' + Math.abs(m.balance) + ' €' : ''}</div></span>
+        return `<div class="li">${av(m)}<span class="grow"><b>${esc(m.name)}</b><div class="meta">${how}${m.balance < 0 ? ' · долг ' + Math.abs(m.balance) + ' €' : ''}</div></span>
           <button class="att tag ${ATT[st][1]}" data-a="t-att" data-id="${s.id}" data-v="${mid}" ${s.closed ? 'disabled' : ''}>${ATT[st][0]}</button></div>`;
       }).join('');
       const guests = s.guests.map((g) => `<div class="li"><div class="avatar" style="background:#FDEBD3">+</div><span class="grow"><b>${esc(g.name)}</b><div class="meta">гость ${esc(member(g.by).name)}</div></span></div>`).join('');
@@ -622,7 +632,7 @@
     if (reqs.length) {
       html += `<div class="section">Ждут подтверждения<small>${reqs.length}</small></div><div class="list">${reqs.map((r) => {
         const p = PRODUCTS.find((x) => x.id === r.product);
-        return `<div class="li"><div class="avatar">${esc(member(r.who).name[0])}</div><span class="grow"><b>${esc(member(r.who).name)}</b><div class="meta">«${esc(p.name)}» · ${p.price} € наличными</div></span><button class="btn small green" data-a="k-confirm" data-v="${r.id}">Получила</button></div>`;
+        return `<div class="li">${av(member(r.who))}<span class="grow"><b>${esc(member(r.who).name)}</b><div class="meta">«${esc(p.name)}» · ${p.price} € наличными</div></span><button class="btn small green" data-a="k-confirm" data-v="${r.id}">Получила</button></div>`;
       }).join('')}</div>`;
     }
     html += `<div class="section">Принять оплату</div>
@@ -653,7 +663,7 @@
       if (needsRenew(m)) tags.push('<span class="tag amber">продлить</span>');
       if (m.balance < 0) tags.push(`<span class="tag red">${Math.abs(m.balance)} €</span>`);
       if (m.last != null && m.last > 21) tags.push('<span class="tag gray">' + m.last + ' дн.</span>');
-      return `<button class="li" data-a="p-open" data-v="${m.id}"><div class="avatar">${esc(m.name[0])}</div><span class="grow"><b>${esc(m.name)}</b><div class="meta">${m.pass ? esc(m.pass.name) + ': ' + m.pass.left + '/' + m.pass.total : 'без абонемента'} · ${esc(m.level.toLowerCase())}</div></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${tags.join('')}</span></button>`;
+      return `<button class="li" data-a="p-open" data-v="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}</b><div class="meta">${m.pass ? esc(m.pass.name) + ': ' + m.pass.left + '/' + m.pass.total : 'без абонемента'} · ${esc(m.level.toLowerCase())}</div></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${tags.join('')}</span></button>`;
     }).join('') || '<div class="li"><span class="meta">Никого не нашлось</span></div>'}</div>`;
     return html;
   }
@@ -917,6 +927,18 @@
       render();
       if (ann) restoreAnn();
     });
+  });
+  document.addEventListener('change', (ev) => {
+    if (ev.target.dataset.input !== 'photo' || !ev.target.files[0]) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); const n = 240; c.width = n; c.height = n;
+      const k = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, n, n);
+      me().photo = c.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(img.src);
+      save(); render(); toast('Фото обновлено. Маша видит его в списке участников.');
+    };
+    img.src = URL.createObjectURL(ev.target.files[0]);
   });
   document.addEventListener('input', (ev) => {
     if (ev.target.dataset.input === 'pq') {

@@ -1,0 +1,2 @@
+STYLE B — "Night court": dark charcoal/ink background (#121614), slightly lighter dark cards with 10px radius, white text, a single electric lime accent (#C6F432) used sparingly for the main button and free-seat indicators, subtle thin white court lines as a background graphic in the header only. Premium fitness-tracker feel, high contrast, serious.
+Save it as variant-b.png.

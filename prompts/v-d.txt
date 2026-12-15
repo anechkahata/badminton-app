@@ -1,0 +1,2 @@
+STYLE D — "Tournament poster": bold, graphic, angular. Deep green #0B4F40 header with a top-down badminton court diagram drawn in white lines, schedule rows styled like a tournament draw / match list (time | event | seats), sharp corners, strong typographic hierarchy, red #C8372D accent from the racket grip for the main button. Energetic but adult, like an official sports event app.
+Save it as variant-d.png.

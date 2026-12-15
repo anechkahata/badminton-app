@@ -264,3 +264,18 @@ body { background: var(--bg); }
 
 .btn { background: var(--court); }
 .top .pill { color: var(--ink); }
+
+img.avatar { object-fit: cover; }
+.photo-up { position: relative; cursor: pointer; flex: none; }
+.photo-badge { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); background: var(--court); color: #fff; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.avatar.coach { background: var(--court); color: #fff; }
+.masha-card { box-shadow: inset 0 0 0 2px #BFE3D3; }
+
+/* coach mode in the same palette, without decor */
+.top.trainer { background: #0B3D33; color: #fff; }
+.top.trainer .swoosh { color: #fff; opacity: .3; }
+.top.trainer .brand span { color: #A8D8C4; }
+.top.trainer .pill { background: #fff; color: var(--ink); }
+.bar i { background: var(--court-2); }
+.bar.full i { background: var(--coral); }
+.notice.amber, .notice.warn { border-radius: 16px; }

@@ -1,0 +1,12 @@
+Mobile app screen, iPhone portrait 1179x2556, flat UI mockup (not a photo of a phone). Booking app of an adult amateur badminton club "Badminton Space Bratislava". Audience: adults 25–45. The look must feel ADULT, confident and premium-sporty — NOT childish, NOT cartoonish, NOT bubbly. No big pill-shaped everything, no toy-like icons, no mascots.
+
+Screen content, Russian UI text exactly as written:
+- Header: "BADMINTON" / "SPACE BRATISLAVA", a small pass-balance badge "7 / 10", a bell icon.
+- Title "Запись", filters "Все", "Игры", "Тренировки", "Мои".
+- Group "Сегодня · 15.12": session "19:00", "Игра", "Играем между собой, пары по уровню", "1 занятие с абонемента", seats "свободно 5 из 16", main button "Записаться".
+- Group "Завтра · 16.12": session "08:00", "Тренировка", "Маша · 15 €", "свободно 9 из 12", button "Записаться".
+- Session "Чт 17.12 · 09:00 · Тренировка" with status "Вы записаны" and a secondary action "Отменить запись".
+- Bottom tab bar: "Запись", "Абонемент", "Анонсы", "Кабинет".
+Readable Cyrillic, crisp vector UI, no photos.
+STYLE C — "Clean club": white background, light sky blue #CFE6F7 only as small tints, dark brown #2B1A17 text, court green #187354 primary button, small 8px radius, thin 1.5px line icons, generous whitespace, very calm and tidy like a quality booking app for a private club. Elegant, not playful.
+Save it as variant-c.png.

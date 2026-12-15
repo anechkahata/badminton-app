@@ -1,0 +1,2 @@
+STYLE A — "Editorial sport": warm off-white background, near-black bold condensed headline type, huge tabular time numbers, thin hairline dividers instead of card boxes, small corner radius (4px) or none, ONE accent color: deep court green #0F6B57 for the main button and active states, a tiny red detail from a racket grip. Inspired by sports magazines and running apps. Minimal, typographic, grown-up.
+Save it as variant-a.png.
