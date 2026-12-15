@@ -9,6 +9,7 @@ punch-card passes, cash payments recorded by the coach, announcements, tournamen
 - Two roles on the start screen: member («Аня») and coach («Маша»). Switch in Профиль / Ещё.
 - All data is demo data in `localStorage` on the device («Сбросить демо» resets it). A real
   version needs a shared backend (members and the coach must see the same data) and real auth.
+- Club facts (formats, prices, rules): `CLUB.md`.
 - To install on a phone it must be served over HTTPS (e.g. GitHub Pages), then
   iPhone: Safari → Share → Add to Home Screen; Android: Chrome → Install app.
 

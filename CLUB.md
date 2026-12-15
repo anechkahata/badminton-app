@@ -1,0 +1,45 @@
+# Badminton Space Bratislava — club facts
+
+Source of truth for the app's copy and rules. Mark where each fact came from.
+
+## Who
+- Coach / organiser: Masha (Маша Диптан), Instagram `@masha.diptan`, Telegram `@masha_diptan`
+  (private messages for individual sessions). Source: the club bot's info text.
+- Community: Telegram group «Badminton Space Bratislava», ~139 members on 2026-12-15, topics:
+  Болталка, Запись на игры и тренировки, НеБадминтон, Фото/видео с тренировок и игр,
+  Организационная информация, Обучающие видео. Invite link (from Masha's Instagram bio):
+  https://t.me/+AA39mXEMmfhhZTUy
+- A separate Telegram bot handles booking today (schedule, seats like 3/12, "my bookings").
+
+## Formats and prices (source: the club bot's info text)
+| Format | What it is | Price |
+|---|---|---|
+| Гра / Игра | Group game session. **No coach: members play each other; Masha arranges games by level.** (owner, 2026-12-15) | 10 €/h |
+| Тренування / Тренировка | Group training with a coach, 4–12 people | 15 €/h |
+| Тренування + Гра | Training then game | 20 € / 1.5 h |
+| Individual | One person with a coach | 50 €/h |
+| Individual pair | Two people with a coach | 60 €/h |
+
+Court rent, shuttles and rackets (if needed) are included in every price.
+
+Passes (абонементы): **Masha has none yet.** The pack prices in the app (5 games 45 €, 10 games 85 €,
+8 trainings 108 €, 8 combo 144 €) are examples only.
+
+Payments: mostly cash to Masha at the court (owner, 2026-12-15).
+
+## Rules (source: the club bot's info text)
+- Book any day/time while seats are free.
+- Cancel free no later than 24 h before start.
+- Later cancellation: please pay for the missed session — courts are booked in advance for the
+  announced number of people.
+- Sports clothes and indoor shoes; come 10–15 min early to change and warm up.
+- Politeness and mutual respect are required.
+
+## Place
+Národné Tenisové Centrum, Príkopova 6, Bratislava —
+https://www.google.com/maps/search/?api=1&query=Príkopova+6+Bratislava
+
+## Unknown / to ask Masha
+- Tournament dates, format and entry fee.
+- Whether she wants passes at all, and which ones.
+- Pass validity periods and whether freezing is allowed.

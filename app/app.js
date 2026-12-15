@@ -292,7 +292,7 @@
         <div class="grow">
           <div class="kicker">${esc(sessTitle(s))} · ${DUR[s.kind]}</div>
           <div class="title">${KIND[s.kind]}</div>
-          <div class="meta">${s.kind === 'game' ? '' : esc(s.coach) + ' · '}${price}</div>
+          <div class="meta">${s.kind === 'game' ? 'Играем между собой, пары по уровню · ' : esc(s.coach) + ' · '}${price}</div>
         </div>
         ${mine ? `<span class="tag green">Вы записаны${myGuests ? ' +' + myGuests : ''}</span>` : (s.kind !== 'game' ? `<span class="tag blue">с тренером</span>` : '')}
       </button>
@@ -341,7 +341,7 @@
       const myGuests = s.guests.filter((g) => g.by === m.id);
       const names = s.booked.map((x) => member(x).name);
       return `<h2>${KIND[s.kind]}</h2>
-        <div class="meta">${esc(sessTitle(s))} · ${DUR[s.kind]}${s.kind === 'game' ? ' · групповая игра' : ' · тренер ' + esc(s.coach)}</div>
+        <div class="meta">${esc(sessTitle(s))} · ${DUR[s.kind]}${s.kind === 'game' ? ' · без тренера, Маша расставляет по уровню' : ' · тренер ' + esc(s.coach)}</div>
         <div class="card">
           <div class="row between"><span>Цена</span><b>${passFits(m, s.kind) ? '1 занятие с абонемента' : PRICES[s.kind] + ' €'}</b></div>
           <div class="row between"><span>Мест</span><b>${taken(s)} из ${s.cap}</b></div>
