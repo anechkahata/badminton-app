@@ -528,8 +528,9 @@
           <li>Зайдите на рецепцию Národné tenisové centrum.</li>
           <li>Попросите парковочную карту.</li>
           <li>Внесите на неё депозит 5 €.</li>
-          <li>Паркуйтесь в подземном паркинге NTC — 2 часа бесплатно.</li>
+          <li>На въезде в подземный паркинг NTC приложите карту — 2 часа бесплатно.</li>
         </ol>
+        <div class="meta">Подробности — на рецепции NTC.</div>
       </div>
       <div class="card">
         <div class="row"><span class="park-p gray">P</span><div class="grow"><div class="title">На улице вокруг</div><div class="meta">Платная парковка, примерно 1,5–2 € в час</div></div></div>

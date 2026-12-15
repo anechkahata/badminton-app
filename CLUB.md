@@ -42,7 +42,8 @@ https://www.google.com/maps/search/?api=1&query=Príkopova+6+Bratislava
 ## Parking (owner, 2026-12-15)
 - Street parking around NTC: paid, about 1.5–2 €/h.
 - Underground garage of NTC: ask the NTC reception for a parking card, put a 5 € deposit on it →
-  2 h free. Whether the deposit is refundable: unknown.
+  2 h free. Tap the card at the garage entrance; nothing else to validate. For details people
+  ask the reception (owner: no need to describe deposit refund or public transport).
 - A Zlavomat listing says the NTC underground garage is closed to the public during cultural, social
   and sports events (third-party source, may be dated).
 - Venue's legal name: Národné tenisové centrum, a.s. (NTC), Príkopova 6, 831 03 Bratislava.
