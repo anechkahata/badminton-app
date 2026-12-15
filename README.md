@@ -22,6 +22,13 @@ announcements, tournament sign-up.
 - `design/` — GPT design ideas and mockups; `design/variants/` — 4 alternative styles kept for choice.
 - `prompts/` — prompts used with GPT.
 
+## Ideas (not built yet)
+- Coach creates and edits announcements with more control: pin, edit, delete, photo; today she can
+  only send a plain text one (coach → Ещё → Объявление).
+- Coach creates tournaments and events herself (title, date, fee, format, seats, registration
+  deadline), sees the registered pairs and closes registration; today the tournament is hard-coded
+  demo data.
+
 ## Status (2026-12-15)
 Done in the demo: booking with seat shuttles and waitlist, 24 h cancellation, passes (pause,
 renew reminders), coach cash desk and reconciliation, people list, in-app chat coach↔member,
